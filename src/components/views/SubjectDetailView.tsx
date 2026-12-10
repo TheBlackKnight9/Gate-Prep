@@ -830,7 +830,7 @@ export function SubjectDetailView({
                 onUpdateSubjectTracking(selected.id, { notes: e.target.value })
               }
               placeholder={`Write traps, weak concepts, or PYQ years to re-solve for ${selected.shortName}...`}
-              className="w-full rounded-xl bg-slate-50 dark:bg-[#0B1222] border border-slate-200 dark:border-slate-800 p-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              className="w-full rounded-lg bg-background border border-input p-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
         </div>

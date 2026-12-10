@@ -2,55 +2,105 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-  --bg-base: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --border-subtle: rgba(15, 23, 42, 0.1);
-  --chart-grid: #e2e8f0;
-  --chart-axis: #64748b;
-  --chart-axis-light: #475569;
-  --chart-surface: #ffffff;
-  --chart-bar-muted: #cbd5e1;
-  --scrollbar-track: #f1f5f9;
-  --scrollbar-thumb: #cbd5e1;
-  --scrollbar-thumb-hover: #94a3b8;
-}
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: 0 0% 99%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+    --radius: 0.625rem;
+    --chart-1: 239 84% 67%;
+    --chart-2: 160 84% 39%;
+    --chart-3: 189 94% 43%;
+    --chart-4: 38 92% 50%;
+    --chart-5: 330 81% 60%;
 
-.dark {
-  color-scheme: dark;
-  --bg-base: #070b14;
-  --bg-surface: #0d1424;
-  --bg-elevated: #131d33;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --chart-grid: #1e293b;
-  --chart-axis: #64748b;
-  --chart-axis-light: #cbd5e1;
-  --chart-surface: #070b14;
-  --chart-bar-muted: #334155;
-  --scrollbar-track: #070b14;
-  --scrollbar-thumb: #1e293b;
-  --scrollbar-thumb-hover: #334155;
-}
+    --chart-grid: #e4e4e7;
+    --chart-axis: #71717a;
+    --chart-axis-light: #52525b;
+    --chart-surface: #ffffff;
+    --chart-bar-muted: #d4d4d8;
+    --scrollbar-track: #f4f4f5;
+    --scrollbar-thumb: #d4d4d8;
+    --scrollbar-thumb-hover: #a1a1aa;
+  }
 
-body {
-  background-color: var(--bg-base);
-  color: var(--text-primary);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  transition: background-color 0.2s ease, color 0.2s ease;
-  -webkit-tap-highlight-color: transparent;
+  .dark {
+    color-scheme: dark;
+    /* Notion / shadcn neutral dark palette */
+    --background: 0 0% 9.8%;
+    --foreground: 0 0% 92.5%;
+    --card: 0 0% 12.5%;
+    --card-foreground: 0 0% 92.5%;
+    --popover: 0 0% 13.5%;
+    --popover-foreground: 0 0% 92.5%;
+    --primary: 0 0% 95%;
+    --primary-foreground: 0 0% 9.8%;
+    --secondary: 0 0% 16.5%;
+    --secondary-foreground: 0 0% 92.5%;
+    --muted: 0 0% 15.7%;
+    --muted-foreground: 0 0% 62%;
+    --accent: 0 0% 18%;
+    --accent-foreground: 0 0% 95%;
+    --destructive: 0 62.8% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 20%;
+    --input: 0 0% 22%;
+    --ring: 0 0% 80%;
+    --chart-1: 239 84% 67%;
+    --chart-2: 160 84% 45%;
+    --chart-3: 189 94% 48%;
+    --chart-4: 38 92% 55%;
+    --chart-5: 330 81% 65%;
+
+    --chart-grid: #2b2b2b;
+    --chart-axis: #8c8c8c;
+    --chart-axis-light: #d4d4d4;
+    --chart-surface: #202020;
+    --chart-bar-muted: #3f3f46;
+    --scrollbar-track: #191919;
+    --scrollbar-thumb: #303030;
+    --scrollbar-thumb-hover: #454545;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    letter-spacing: -0.011em;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom subtle scrollbars */
+/* Subtle shadcn/Notion scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -78,14 +128,17 @@ body {
   scrollbar-width: none;
 }
 
+/* Unified shadcn / Notion surface card */
 .glass-card {
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+  background-color: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
 }
 
 .dark .glass-card {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(10, 16, 30, 0.96) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.7);
+  background-color: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
 }

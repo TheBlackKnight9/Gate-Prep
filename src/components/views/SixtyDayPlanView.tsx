@@ -30,10 +30,14 @@ import {
   StudyDayTask,
   UserProgressState,
   generate60DayPlan,
+  getDateAwarePlanStatus,
   getTopicProgress,
 } from "@/lib/studyPlanner";
 import { ComputedTopic } from "@/lib/gateCalculations";
 import { DarkChartTooltip } from "@/components/charts/ChartTooltip";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface SixtyDayPlanViewProps {
   topics: ComputedTopic[];
@@ -160,8 +164,12 @@ export function SixtyDayPlanView({
     [topics]
   );
 
-  const nextDay =
-    plan.find((d) => !completedDays.includes(d.day)) ?? plan[plan.length - 1];
+  const dateStatus = useMemo(
+    () => getDateAwarePlanStatus(plan, progress),
+    [plan, progress]
+  );
+
+  const nextDay = dateStatus.presentDayTask;
 
   const filteredDays = useMemo(() => {
     return plan.filter((d) => {
@@ -280,11 +288,13 @@ export function SixtyDayPlanView({
         <div className="lg:col-span-5 glass-card rounded-2xl p-5 border border-indigo-500/30 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">
-                <Sparkles className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <Sparkles className="size-3.5" />
                 {completedDays.length === 60
                   ? "60-Day Sprint Complete!"
-                  : `Up Next · Day ${nextDay.day} of 60`}
+                  : dateStatus.isBeforeStart
+                  ? `Starts in ${dateStatus.daysUntilStart}d · Day 1`
+                  : `Today · Day ${nextDay.day} of 60`}
               </span>
               <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                 {nextDay.displayDate}
@@ -505,20 +515,27 @@ export function SixtyDayPlanView({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredDays.map((d) => {
           const done = completedDays.includes(d.day);
+          const isToday = !dateStatus.isBeforeStart && d.day === dateStatus.presentDayNumber;
+          const isMissed = !dateStatus.isBeforeStart && d.day < dateStatus.presentDayNumber && !done;
           const phaseColor = PHASE_COLOR_MAP[d.phase];
 
           return (
             <div
               key={d.day}
-              className={`glass-card rounded-2xl p-4 border transition-all ${
+              className={cn(
+                "glass-card rounded-2xl p-4 border transition-all",
                 done
                   ? "opacity-75 border-emerald-500/35 bg-emerald-500/5"
+                  : isToday
+                  ? "border-primary ring-1 ring-primary/30"
+                  : isMissed
+                  ? "border-rose-500/40"
                   : d.isOptionalDay
                   ? "border-dashed border-cyan-500/50"
                   : d.isMockDay
                   ? "border-amber-500/40"
-                  : "border-slate-200/80 dark:border-slate-800/80"
-              }`}
+                  : "border-border"
+              )}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -529,12 +546,20 @@ export function SixtyDayPlanView({
                     >
                       Day {d.day}
                     </span>
-                    <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-mono text-muted-foreground">
                       {d.displayDate}
                     </span>
+                    {isToday && (
+                      <Badge className="font-mono text-[10px]">Today</Badge>
+                    )}
+                    {isMissed && (
+                      <Badge variant="destructive" className="font-mono text-[10px]">
+                        Missed
+                      </Badge>
+                    )}
                     <button
                       onClick={() => onInspectSubject(d.subjectId)}
-                      className="text-xs font-semibold px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20"
+                      className="text-xs font-semibold px-2 py-0.5 rounded-md bg-muted text-foreground hover:bg-accent"
                     >
                       {d.subjectShort}
                     </button>

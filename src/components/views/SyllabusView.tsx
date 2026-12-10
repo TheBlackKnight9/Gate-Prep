@@ -448,7 +448,7 @@ export function SyllabusView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search syllabus topics, subtopics, formulas, or IDs (e.g. Cache, BCNF, COA-25)..."
-            className="w-full rounded-xl bg-slate-50 dark:bg-[#0B1222] border border-slate-200 dark:border-slate-700/80 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            className="w-full rounded-lg bg-background border border-input pl-9 pr-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
 
@@ -457,7 +457,7 @@ export function SyllabusView({
           <select
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
-            className="rounded-xl bg-slate-50 dark:bg-[#0B1222] border border-slate-200 dark:border-slate-700/80 px-3 py-2 text-xs text-slate-700 dark:text-slate-200 focus:outline-none"
+            className="rounded-lg bg-background border border-input px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="ALL">All 12 Subjects</option>
             {subjects.map((s) => (
@@ -468,15 +468,15 @@ export function SyllabusView({
           </select>
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-[#0B1222] border border-slate-200 dark:border-slate-700/80 p-1">
+        <div className="flex items-center gap-1 rounded-lg bg-muted/60 border border-border p-1">
           {(["ALL", "A", "B", "C"] as const).map((tier) => (
             <button
               key={tier}
               onClick={() => setTierFilter(tier)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
                 tierFilter === tier
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {tier === "ALL" ? "All Tiers" : `Tier ${tier}`}

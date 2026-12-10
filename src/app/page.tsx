@@ -38,9 +38,14 @@ import {
   SubjectTracking,
   TopicProgress,
   UserProgressState,
+  generate60DayPlan,
+  getDateAwarePlanStatus,
   getOverallReadiness,
   getSubjectCompletion,
 } from "@/lib/studyPlanner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { OverviewView } from "@/components/views/OverviewView";
 import { SubjectDetailView } from "@/components/views/SubjectDetailView";
 import { SyllabusView } from "@/components/views/SyllabusView";
@@ -170,6 +175,16 @@ export default function HomePage() {
   const readiness = useMemo(
     () => getOverallReadiness(computedSubjects, computedTopics, progress),
     [computedSubjects, computedTopics, progress]
+  );
+
+  const studyPlan = useMemo(
+    () => generate60DayPlan(progress.planConfig),
+    [progress.planConfig]
+  );
+
+  const dateStatus = useMemo(
+    () => getDateAwarePlanStatus(studyPlan, progress),
+    [studyPlan, progress]
   );
 
   const rankedSubjects = useMemo(
@@ -317,6 +332,32 @@ export default function HomePage() {
     });
   };
 
+  const handleToggleDayGa = (day: number) => {
+    setProgress((prev) => {
+      const current = prev.completedGaDays ?? [];
+      const exists = current.includes(day);
+      return {
+        ...prev,
+        completedGaDays: exists
+          ? current.filter((d) => d !== day)
+          : [...current, day].sort((a, b) => a - b),
+      };
+    });
+  };
+
+  const handleToggleDayDrill = (day: number) => {
+    setProgress((prev) => {
+      const current = prev.completedDrillDays ?? [];
+      const exists = current.includes(day);
+      return {
+        ...prev,
+        completedDrillDays: exists
+          ? current.filter((d) => d !== day)
+          : [...current, day].sort((a, b) => a - b),
+      };
+    });
+  };
+
   const tabs: Array<{
     id: TabId;
     label: string;
@@ -386,21 +427,21 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-[#070B14] dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-200">
       {/* Clean Sticky Header (sticky on desktop/tablet; non-sticky on mobile so content isn't squeezed) */}
-      <header className="md:sticky md:top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-[#070B14]/90 backdrop-blur-xl">
+      <header className="md:sticky md:top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6">
           {/* Top Brand + Utility Row */}
           <div className="flex items-center justify-between h-12 md:h-14 gap-2 sm:gap-3">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm shadow-indigo-500/20">
-                <Cpu className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <div className="flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+                <Cpu className="size-3.5 sm:size-4" />
               </div>
               <div className="flex items-baseline gap-2.5 min-w-0">
-                <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white truncate">
+                <h1 className="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate">
                   GATE CS Analytics
                 </h1>
-                <span className="hidden lg:inline text-xs text-slate-500 dark:text-slate-400 truncate">
+                <span className="hidden lg:inline text-xs text-muted-foreground truncate">
                   25-Year PYQ Intelligence · 2000–2025
                 </span>
               </div>
@@ -408,54 +449,71 @@ export default function HomePage() {
 
             {/* Right Controls: Live Readiness Pills + Theme Toggle */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <button
+              <Button
+                variant="outline"
+                size="xs"
                 onClick={() => setActiveTab("syllabus")}
-                className="inline-flex md:hidden items-center gap-1 text-[10px] font-mono px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25"
+                className="inline-flex md:hidden font-mono"
                 title="View Syllabus Progress"
               >
                 <strong>{readiness.marksUnlocked.toFixed(0)}m</strong>
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setActiveTab("syllabus")}
-                className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/15"
+                className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-mono"
                 title="View Syllabus Progress"
               >
-                Ready: <strong>{readiness.marksUnlocked.toFixed(1)}/100m</strong> · Tier A{" "}
+                <span className="text-muted-foreground">Ready:</span>
+                <strong className="text-emerald-600 dark:text-emerald-400">
+                  {readiness.marksUnlocked.toFixed(1)}/100m
+                </strong>
+                <span className="text-muted-foreground">· Tier A</span>
                 <strong>
                   {readiness.tierACompleted}/{readiness.tierATotal}
                 </strong>
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setActiveTab("plan60")}
-                className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 hover:bg-indigo-500/15"
+                className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono"
                 title="Open 60-Day Study Plan"
               >
-                60d: <strong>{progress.completedDays.length}/60</strong>
-              </button>
+                <span>Day {dateStatus.presentDayNumber}/60</span>
+                <span className="text-muted-foreground">·</span>
+                <span>{dateStatus.todayDisplayDate}</span>
+                {dateStatus.missedDays.length > 0 && (
+                  <Badge variant="destructive" className="h-4 px-1.5 text-[10px]">
+                    +{dateStatus.missedDays.length} missed
+                  </Badge>
+                )}
+              </Button>
 
               <div
                 role="group"
                 aria-label="Theme switcher"
-                className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/90 p-0.5"
+                className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5"
               >
                 <button
                   type="button"
                   onClick={() => setTheme("light")}
                   aria-label="Switch to light theme"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all bg-white text-slate-900 shadow-sm dark:bg-transparent dark:text-slate-400 dark:shadow-none dark:hover:text-slate-200"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all bg-background text-foreground shadow-sm dark:bg-transparent dark:text-muted-foreground dark:shadow-none dark:hover:text-foreground"
                 >
-                  <Sun className="w-3.5 h-3.5 text-amber-500 dark:text-slate-400" />
+                  <Sun className="size-3.5 text-amber-500 dark:text-muted-foreground" />
                   <span className="hidden sm:inline">Light</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setTheme("dark")}
                   aria-label="Switch to dark theme"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all text-slate-500 hover:text-slate-900 dark:bg-slate-800 dark:text-white dark:shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all text-muted-foreground hover:text-foreground dark:bg-background dark:text-foreground dark:shadow-sm"
                 >
-                  <Moon className="w-3.5 h-3.5 text-slate-500 dark:text-indigo-300" />
+                  <Moon className="size-3.5 text-muted-foreground dark:text-foreground" />
                   <span className="hidden sm:inline">Dark</span>
                 </button>
               </div>
@@ -465,7 +523,7 @@ export default function HomePage() {
           {/* Primary Underline Navigation Strip */}
           <nav
             aria-label="Dashboard sections"
-            className="flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-slate-200/60 dark:border-slate-800/60 -mx-1 px-1"
+            className="flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-border/70 -mx-1 px-1"
           >
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
@@ -473,21 +531,23 @@ export default function HomePage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-colors border-b-2 ${
+                  className={cn(
+                    "relative inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-colors border-b-2",
                     active
-                      ? "border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-white"
-                      : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
-                  }`}
+                      ? "border-foreground text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  )}
                 >
                   {tab.icon}
                   <span>{tab.label}</span>
                   {tab.badge !== undefined && (
                     <span
-                      className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                      className={cn(
+                        "text-[10px] font-mono px-1.5 py-0.2 rounded-full",
                         active
-                          ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/25 dark:text-indigo-200"
-                          : "bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
-                      }`}
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground"
+                      )}
                     >
                       {tab.badge}
                     </span>
@@ -500,9 +560,9 @@ export default function HomePage() {
           {/* Direct 12-Subject Navbar Strip (1-Click Subject Access + Live % Tracking) */}
           <div
             aria-label="Subject-wise quick navigation"
-            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-200/50 dark:border-slate-800/50 py-1.5 -mx-1 px-1"
+            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-border/60 py-1.5 -mx-1 px-1"
           >
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 pr-1 shrink-0">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground pr-1 shrink-0">
               Subjects:
             </span>
             {rankedSubjects.map((s) => {
@@ -514,29 +574,32 @@ export default function HomePage() {
                   key={s.id}
                   onClick={() => handleInspectSubject(s.id)}
                   title={`${s.name} — ${formatNum(s.avgMarks, 1)} avg marks · ${sum.completionPct}% tracked`}
-                  className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium whitespace-nowrap transition-all border shrink-0 ${
+                  className={cn(
+                    "inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium whitespace-nowrap transition-all border shrink-0",
                     isSubjectActive
-                      ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                      : "bg-slate-100/80 dark:bg-slate-900/70 text-slate-700 dark:text-slate-300 border-slate-200/70 dark:border-slate-800 hover:border-indigo-400/60"
-                  }`}
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "bg-muted/50 text-foreground border-border hover:bg-muted"
+                  )}
                 >
                   <span>{s.shortName}</span>
                   <span
-                    className={`font-mono text-[10px] ${
+                    className={cn(
+                      "font-mono text-[10px]",
                       isSubjectActive
-                        ? "text-indigo-100"
-                        : "text-slate-400 dark:text-slate-500"
-                    }`}
+                        ? "text-primary-foreground/80"
+                        : "text-muted-foreground"
+                    )}
                   >
                     {formatNum(s.avgMarks, 0)}m
                   </span>
                   {sum.completionPct > 0 && (
                     <span
-                      className={`font-mono text-[10px] px-1 rounded ${
+                      className={cn(
+                        "font-mono text-[10px] px-1 rounded",
                         isSubjectActive
-                          ? "bg-white/20 text-white"
+                          ? "bg-background/20 text-primary-foreground"
                           : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                      }`}
+                      )}
                     >
                       {sum.completionPct}%
                     </span>
@@ -559,6 +622,8 @@ export default function HomePage() {
             progress={progress}
             onUpdateTopicProgress={handleUpdateTopicProgress}
             onToggleDayComplete={handleToggleDayComplete}
+            onToggleDayGa={handleToggleDayGa}
+            onToggleDayDrill={handleToggleDayDrill}
             onNavigateTab={(tab) => setActiveTab(tab)}
             onOpenSubjectHub={handleInspectSubject}
           />
@@ -651,7 +716,7 @@ export default function HomePage() {
       {/* Mobile Bottom Navigation Dock */}
       <nav
         aria-label="Mobile quick navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-[#070B14]/95 backdrop-blur-xl px-1 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur-md px-1 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]"
       >
         <div className="grid grid-cols-5 gap-1">
           {(
@@ -659,27 +724,27 @@ export default function HomePage() {
               {
                 id: "overview",
                 label: "Home",
-                icon: <LayoutDashboard className="w-4 h-4" />,
+                icon: <LayoutDashboard className="size-4" />,
               },
               {
                 id: "subject",
                 label: selectedSubjectId,
-                icon: <Layers className="w-4 h-4" />,
+                icon: <Layers className="size-4" />,
               },
               {
                 id: "syllabus",
                 label: "Syllabus",
-                icon: <BookCheck className="w-4 h-4" />,
+                icon: <BookCheck className="size-4" />,
               },
               {
                 id: "plan60",
                 label: "60-Day",
-                icon: <CalendarDays className="w-4 h-4" />,
+                icon: <CalendarDays className="size-4" />,
               },
               {
                 id: "formulas",
                 label: "Formulas",
-                icon: <Zap className="w-4 h-4" />,
+                icon: <Zap className="size-4" />,
               },
             ] as Array<{ id: TabId; label: string; icon: React.ReactNode }>
           ).map((item) => {
@@ -691,11 +756,12 @@ export default function HomePage() {
                   setActiveTab(item.id);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold transition-colors ${
+                className={cn(
+                  "flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold transition-colors",
                   active
-                    ? "text-indigo-600 dark:text-indigo-300 bg-indigo-500/10"
-                    : "text-slate-500 dark:text-slate-400"
-                }`}
+                    ? "text-foreground bg-muted"
+                    : "text-muted-foreground"
+                )}
               >
                 {item.icon}
                 <span className="truncate max-w-full px-1">{item.label}</span>

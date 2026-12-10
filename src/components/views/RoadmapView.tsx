@@ -22,6 +22,15 @@ import {
   formatNum,
 } from "@/lib/gateCalculations";
 import { DarkChartTooltip } from "@/components/charts/ChartTooltip";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface RoadmapViewProps {
   roadmap: ComputedRoadmapRow[];
@@ -91,7 +100,7 @@ export function RoadmapView({
                   targetA: Math.min(100, Math.max(10, Number(e.target.value))),
                 })
               }
-              className="w-16 rounded-lg bg-sky-50/70 dark:bg-[#0B1222] border border-sky-400/60 dark:border-sky-500/40 px-2 py-0.5 text-right font-mono text-sky-700 dark:text-sky-300"
+              className="w-16 rounded-md bg-background border border-input px-2 py-0.5 text-right font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
           <div className="mt-2 text-2xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
@@ -118,7 +127,7 @@ export function RoadmapView({
                   targetB: Math.min(100, Math.max(10, Number(e.target.value))),
                 })
               }
-              className="w-16 rounded-lg bg-sky-50/70 dark:bg-[#0B1222] border border-sky-400/60 dark:border-sky-500/40 px-2 py-0.5 text-right font-mono text-sky-700 dark:text-sky-300"
+              className="w-16 rounded-md bg-background border border-input px-2 py-0.5 text-right font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
           <div className="mt-2 text-2xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
@@ -145,7 +154,7 @@ export function RoadmapView({
                   targetC: Math.min(100, Math.max(10, Number(e.target.value))),
                 })
               }
-              className="w-16 rounded-lg bg-sky-50/70 dark:bg-[#0B1222] border border-sky-400/60 dark:border-sky-500/40 px-2 py-0.5 text-right font-mono text-sky-700 dark:text-sky-300"
+              className="w-16 rounded-md bg-background border border-input px-2 py-0.5 text-right font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
           <div className="mt-2 text-2xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
@@ -372,74 +381,74 @@ export function RoadmapView({
           ))}
         </div>
 
-        {/* Desktop Table (>= md) */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[860px]">
-            <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <th className="py-2.5 px-2.5">Order</th>
-                <th className="py-2.5 px-2.5">Phase</th>
-                <th className="py-2.5 px-2.5">Subject</th>
-                <th className="py-2.5 px-2.5 text-right">Hours</th>
-                <th className="py-2.5 px-2.5 text-right">Avg Marks</th>
-                <th className="py-2.5 px-2.5 text-right">Cum. Hours</th>
-                <th className="py-2.5 px-2.5 text-right">Cum. Marks</th>
-                <th className="py-2.5 px-2.5 text-right">Paper Covered</th>
-                <th className="py-2.5 px-2.5 text-right">Marginal ROI</th>
-                <th className="py-2.5 px-2.5">Milestone</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/70 text-xs">
+        {/* Desktop shadcn Table (>= md) */}
+        <div className="hidden md:block">
+          <Table className="min-w-[860px]">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Order</TableHead>
+                <TableHead>Phase</TableHead>
+                <TableHead>Subject</TableHead>
+                <TableHead className="text-right">Hours</TableHead>
+                <TableHead className="text-right">Avg Marks</TableHead>
+                <TableHead className="text-right">Cum. Hours</TableHead>
+                <TableHead className="text-right">Cum. Marks</TableHead>
+                <TableHead className="text-right">Paper Covered</TableHead>
+                <TableHead className="text-right">Marginal ROI</TableHead>
+                <TableHead>Milestone</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {roadmap.map((r) => (
-                <tr key={r.order} className="hover:bg-slate-100/70 dark:hover:bg-slate-800/35">
-                  <td className="py-2.5 px-2.5 font-mono text-slate-500 dark:text-slate-400">
+                <TableRow key={r.order}>
+                  <TableCell className="font-mono text-muted-foreground">
                     {r.order}
-                  </td>
-                  <td className="py-2.5 px-2.5">
-                    <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                  </TableCell>
+                  <TableCell>
+                    <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                       <span
-                        className="w-2 h-2 rounded-full shrink-0"
+                        className="size-2 rounded-full shrink-0"
                         style={{
                           backgroundColor: PHASE_COLORS[r.phase] ?? "#6366f1",
                         }}
                       />
                       {r.phase}
                     </span>
-                  </td>
-                  <td className="py-2.5 px-2.5 font-semibold text-slate-900 dark:text-white">
+                  </TableCell>
+                  <TableCell className="font-semibold text-foreground">
                     {r.shortName}
-                  </td>
-                  <td className="py-2.5 px-2.5 text-right font-mono text-slate-700 dark:text-slate-300 tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-muted-foreground tabular-nums">
                     {r.hours}h
-                  </td>
-                  <td className="py-2.5 px-2.5 text-right font-mono text-slate-800 dark:text-slate-200 tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-foreground tabular-nums">
                     {formatNum(r.avgMarks, 1)}
-                  </td>
-                  <td className="py-2.5 px-2.5 text-right font-mono text-cyan-600 dark:text-cyan-300 tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-cyan-600 dark:text-cyan-400 tabular-nums">
                     {r.cumulativeHours}h
-                  </td>
-                  <td className="py-2.5 px-2.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-300 tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-right font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                     {formatNum(r.cumulativeMarks, 1)}
-                  </td>
-                  <td className="py-2.5 px-2.5 text-right font-mono text-slate-600 dark:text-slate-300 tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-muted-foreground tabular-nums">
                     {r.paperCoveredPct.toFixed(1)}%
-                  </td>
-                  <td className="py-2.5 px-2.5 text-right font-mono text-amber-600 dark:text-amber-300 tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-amber-600 dark:text-amber-400 tabular-nums">
                     {r.marginalRoi.toFixed(2)}
-                  </td>
-                  <td className="py-2.5 px-2.5">
+                  </TableCell>
+                  <TableCell>
                     {r.milestoneLabel ? (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-200 border border-indigo-500/30">
+                      <Badge variant="secondary" className="font-medium">
                         {r.milestoneLabel}
-                      </span>
+                      </Badge>
                     ) : (
-                      <span className="text-slate-400 dark:text-slate-600">—</span>
+                      <span className="text-muted-foreground">—</span>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </div>
     </div>

@@ -173,7 +173,7 @@ export function FormulaWallView({
                     Recite from memory in 5s, then click to reveal
                   </button>
                 ) : (
-                  <div className="mt-2.5 rounded-xl bg-slate-100 dark:bg-[#0B1222] border border-slate-200 dark:border-slate-800 px-3 py-2 font-mono text-xs font-semibold text-cyan-800 dark:text-cyan-200">
+                  <div className="mt-2.5 rounded-lg bg-muted/60 border border-border px-3 py-2 font-mono text-xs font-semibold text-foreground">
                     {f.formula}
                   </div>
                 )}

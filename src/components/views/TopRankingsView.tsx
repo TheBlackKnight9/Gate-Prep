@@ -18,6 +18,14 @@ import { ComputedSubject, ComputedTopic, formatNum } from "@/lib/gateCalculation
 import { useIsMobile } from "@/lib/useIsMobile";
 import { TierBadge } from "@/components/ui/Badges";
 import { DarkChartTooltip } from "@/components/charts/ChartTooltip";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface TopRankingsViewProps {
   subjects: ComputedSubject[];
@@ -182,133 +190,128 @@ export function TopRankingsView({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         {/* Ranked Subjects */}
         <div className="xl:col-span-5 glass-card rounded-2xl p-5">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-3">
+          <h3 className="text-base font-semibold text-foreground mb-3">
             12 Subjects Ranked by Weightage
           </h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  <th className="py-2 px-2">Rank</th>
-                  <th className="py-2 px-2">Subject</th>
-                  <th className="py-2 px-2 text-right">Avg Marks</th>
-                  <th className="py-2 px-2 text-right">Cumulative</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
-                {paretoData.map((row, idx) => (
-                  <tr
-                    key={row.id}
-                    onClick={() => onInspectSubject(row.id)}
-                    className="hover:bg-indigo-50/70 dark:hover:bg-indigo-500/10 cursor-pointer transition-colors"
-                  >
-                    <td className="py-2.5 px-2 font-mono text-indigo-600 dark:text-indigo-300 font-semibold">
-                      #{idx + 1}
-                    </td>
-                    <td className="py-2.5 px-2 font-medium text-slate-900 dark:text-slate-100">
-                      {row.name}
-                    </td>
-                    <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-900 dark:text-white">
-                      {formatNum(row.avgMarks, 1)}
-                    </td>
-                    <td className="py-2.5 px-2 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <div className="w-16 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full"
-                            style={{ width: `${row.cumulativePct}%` }}
-                          />
-                        </div>
-                        <span className="font-mono tabular-nums text-emerald-600 dark:text-emerald-300 w-11">
-                          {row.cumulativePct}%
-                        </span>
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Rank</TableHead>
+                <TableHead>Subject</TableHead>
+                <TableHead className="text-right">Avg Marks</TableHead>
+                <TableHead className="text-right">Cumulative</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {paretoData.map((row, idx) => (
+                <TableRow
+                  key={row.id}
+                  onClick={() => onInspectSubject(row.id)}
+                  className="cursor-pointer"
+                >
+                  <TableCell className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold">
+                    #{idx + 1}
+                  </TableCell>
+                  <TableCell className="font-medium text-foreground">
+                    {row.name}
+                  </TableCell>
+                  <TableCell className="text-right font-mono tabular-nums text-foreground">
+                    {formatNum(row.avgMarks, 1)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full"
+                          style={{ width: `${row.cumulativePct}%` }}
+                        />
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      <span className="font-mono tabular-nums text-emerald-600 dark:text-emerald-400 w-11">
+                        {row.cumulativePct}%
+                      </span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
 
         {/* Top 15 Topics Table */}
         <div className="xl:col-span-7 glass-card rounded-2xl p-4 md:p-5">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-3">
+          <h3 className="text-base font-semibold text-foreground mb-3">
             Top 15 Topics Across All Subjects
           </h3>
 
           {/* Mobile Cards (< md) */}
-          <div className="md:hidden space-y-2.5">
+          <div className="md:hidden flex flex-col gap-2.5">
             {top15Topics.map((t) => (
               <div
                 key={t.id}
-                className="rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/50 p-3 space-y-1.5"
+                className="rounded-lg border border-border bg-muted/30 p-3 flex flex-col gap-1.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-300">
+                    <span className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400">
                       #{t.rank}
                     </span>
-                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="text-xs font-semibold text-muted-foreground">
                       {t.shortSubject}
                     </span>
                     <TierBadge tier={t.tier} />
                   </div>
-                  <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-300">
+                  <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
                     {formatNum(t.estMarksPerYear, 2)} m/yr
                   </span>
                 </div>
-                <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                <div className="text-xs font-semibold text-foreground">
                   {t.topic}
                 </div>
-                <div className="font-mono text-[11px] text-cyan-700 dark:text-cyan-200 bg-white dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded px-2 py-1 break-words">
+                <div className="font-mono text-[11px] text-foreground bg-muted/60 border border-border rounded px-2 py-1 break-words">
                   {t.formulaTrick}
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Desktop Table (>= md) */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  <th className="py-2 px-2">Rank</th>
-                  <th className="py-2 px-2">Topic</th>
-                  <th className="py-2 px-2">Subject</th>
-                  <th className="py-2 px-2">Tier</th>
-                  <th className="py-2 px-2 text-right">Marks/Yr</th>
-                  <th className="py-2 px-2">Key Formula / Trick</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+          {/* Desktop shadcn Table (>= md) */}
+          <div className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Rank</TableHead>
+                  <TableHead>Topic</TableHead>
+                  <TableHead>Subject</TableHead>
+                  <TableHead>Tier</TableHead>
+                  <TableHead className="text-right">Marks/Yr</TableHead>
+                  <TableHead>Key Formula / Trick</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {top15Topics.map((t) => (
-                  <tr
-                    key={t.id}
-                    className="hover:bg-slate-100/70 dark:hover:bg-slate-800/35 transition-colors align-top"
-                  >
-                    <td className="py-2.5 px-2 font-mono text-indigo-600 dark:text-indigo-300 font-semibold">
+                  <TableRow key={t.id} className="align-top">
+                    <TableCell className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold">
                       #{t.rank}
-                    </td>
-                    <td className="py-2.5 px-2 font-medium text-slate-900 dark:text-slate-100 max-w-[200px]">
+                    </TableCell>
+                    <TableCell className="font-medium text-foreground max-w-[200px]">
                       {t.topic}
-                    </td>
-                    <td className="py-2.5 px-2 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                    </TableCell>
+                    <TableCell className="text-muted-foreground whitespace-nowrap">
                       {t.shortSubject}
-                    </td>
-                    <td className="py-2.5 px-2">
+                    </TableCell>
+                    <TableCell>
                       <TierBadge tier={t.tier} />
-                    </td>
-                    <td className="py-2.5 px-2 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-300 tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                       {formatNum(t.estMarksPerYear, 2)}
-                    </td>
-                    <td className="py-2.5 px-2 font-mono text-[11px] text-cyan-700 dark:text-cyan-200 max-w-[240px]">
+                    </TableCell>
+                    <TableCell className="font-mono text-[11px] text-muted-foreground max-w-[240px]">
                       {t.formulaTrick}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       </div>

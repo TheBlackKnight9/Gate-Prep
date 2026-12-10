@@ -17,6 +17,14 @@ import { RotateCcw, Sliders } from "lucide-react";
 import { RoiAssumptions, RoiCategory, SubjectData } from "@/data/gateData";
 import { ComputedSubject, formatNum } from "@/lib/gateCalculations";
 import { CategoryBadge } from "@/components/ui/Badges";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface RoiAnalysisViewProps {
   subjects: ComputedSubject[];
@@ -46,7 +54,7 @@ function RoiScatterTooltip({ active, payload }: ScatterTooltipProps) {
   if (!active || !payload || !payload[0]) return null;
   const s = payload[0].payload;
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-[#0B1222]/95 p-3 shadow-xl dark:shadow-2xl text-xs space-y-1">
+    <div className="rounded-xl border border-border bg-popover/95 p-3 shadow-xl text-xs space-y-1">
       <div className="font-bold text-slate-900 dark:text-white">{s.name}</div>
       <CategoryBadge category={s.category} />
       <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 pt-1 text-slate-600 dark:text-slate-300 font-mono tabular-nums">
@@ -323,7 +331,7 @@ export function RoiAnalysisView({
                       quickWinMinEase: Number(e.target.value),
                     })
                   }
-                  className="mt-1 w-full rounded-lg bg-slate-50 dark:bg-[#0B1222] border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:text-white"
+                  className="mt-1 w-full rounded-md bg-background border border-input px-2.5 py-1.5 font-mono text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </label>
 
@@ -341,7 +349,7 @@ export function RoiAnalysisView({
                       smartInvestmentMinRoi: Number(e.target.value),
                     })
                   }
-                  className="mt-1 w-full rounded-lg bg-slate-50 dark:bg-[#0B1222] border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:text-white"
+                  className="mt-1 w-full rounded-md bg-background border border-input px-2.5 py-1.5 font-mono text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </label>
 
@@ -359,7 +367,7 @@ export function RoiAnalysisView({
                       highScoreMinMarks: Number(e.target.value),
                     })
                   }
-                  className="mt-1 w-full rounded-lg bg-slate-50 dark:bg-[#0B1222] border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:text-white"
+                  className="mt-1 w-full rounded-md bg-background border border-input px-2.5 py-1.5 font-mono text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </label>
 
@@ -377,7 +385,7 @@ export function RoiAnalysisView({
                       timeHungryMinHours: Number(e.target.value),
                     })
                   }
-                  className="mt-1 w-full rounded-lg bg-slate-50 dark:bg-[#0B1222] border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:text-white"
+                  className="mt-1 w-full rounded-md bg-background border border-input px-2.5 py-1.5 font-mono text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </label>
             </div>
@@ -428,7 +436,7 @@ export function RoiAnalysisView({
                         Math.max(5, Number(e.target.value))
                       )
                     }
-                    className="mt-1 w-full rounded-lg bg-sky-50/70 dark:bg-[#0B1222] border border-sky-400/60 dark:border-sky-500/40 px-2 py-1 text-center font-mono text-sky-700 dark:text-sky-300"
+                    className="mt-1 w-full rounded-md bg-background border border-input px-2 py-1 text-center font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                 </label>
                 <label className="block">
@@ -445,7 +453,7 @@ export function RoiAnalysisView({
                         Math.min(10, Math.max(1, Number(e.target.value)))
                       )
                     }
-                    className="mt-1 w-full rounded-lg bg-sky-50/70 dark:bg-[#0B1222] border border-sky-400/60 dark:border-sky-500/40 px-2 py-1 text-center font-mono text-sky-700 dark:text-sky-300"
+                    className="mt-1 w-full rounded-md bg-background border border-input px-2 py-1 text-center font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                 </label>
                 <label className="block">
@@ -462,7 +470,7 @@ export function RoiAnalysisView({
                         Math.min(10, Math.max(1, Number(e.target.value)))
                       )
                     }
-                    className="mt-1 w-full rounded-lg bg-sky-50/70 dark:bg-[#0B1222] border border-sky-400/60 dark:border-sky-500/40 px-2 py-1 text-center font-mono text-sky-700 dark:text-sky-300"
+                    className="mt-1 w-full rounded-md bg-background border border-input px-2 py-1 text-center font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                 </label>
               </div>
@@ -481,32 +489,32 @@ export function RoiAnalysisView({
           ))}
         </div>
 
-        {/* Desktop Table (>= md) */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[960px]">
-            <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <th className="py-2.5 px-2.5">Subject</th>
-                <th className="py-2.5 px-2.5 text-right">Avg Marks</th>
-                <th className="py-2.5 px-2.5 text-center">Prep Hrs</th>
-                <th className="py-2.5 px-2.5 text-center">Diff (1–10)</th>
-                <th className="py-2.5 px-2.5 text-center">Pred (1–10)</th>
-                <th className="py-2.5 px-2.5 text-right">ROI / 10h</th>
-                <th className="py-2.5 px-2.5 text-right">Ease Index</th>
-                <th className="py-2.5 px-2.5">Category</th>
-                <th className="py-2.5 px-2.5">How to Approach It</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/70 text-xs">
+        {/* Desktop shadcn Table (>= md) */}
+        <div className="hidden md:block">
+          <Table className="min-w-[960px]">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Subject</TableHead>
+                <TableHead className="text-right">Avg Marks</TableHead>
+                <TableHead className="text-center">Prep Hrs</TableHead>
+                <TableHead className="text-center">Diff (1–10)</TableHead>
+                <TableHead className="text-center">Pred (1–10)</TableHead>
+                <TableHead className="text-right">ROI / 10h</TableHead>
+                <TableHead className="text-right">Ease Index</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>How to Approach It</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {subjects.map((s) => (
-                <tr key={s.id} className="hover:bg-slate-100/70 dark:hover:bg-slate-800/35">
-                  <td className="py-2.5 px-2.5 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                <TableRow key={s.id}>
+                  <TableCell className="font-semibold text-foreground whitespace-nowrap">
                     {s.shortName}
-                  </td>
-                  <td className="py-2.5 px-2.5 text-right font-mono tabular-nums text-slate-700 dark:text-slate-200">
+                  </TableCell>
+                  <TableCell className="text-right font-mono tabular-nums text-foreground">
                     {formatNum(s.avgMarks, 1)}
-                  </td>
-                  <td className="py-2.5 px-2.5 text-center">
+                  </TableCell>
+                  <TableCell className="text-center">
                     <input
                       type="number"
                       min={5}
@@ -520,10 +528,10 @@ export function RoiAnalysisView({
                           Math.max(5, Number(e.target.value))
                         )
                       }
-                      className="w-16 rounded-lg bg-sky-50/70 dark:bg-[#0B1222] border border-sky-400/60 dark:border-sky-500/40 px-2 py-1 text-center font-mono text-sky-700 dark:text-sky-300 focus:outline-none focus:ring-1 focus:ring-sky-400"
+                      className="w-16 rounded-md bg-background border border-input px-2 py-1 text-center font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                     />
-                  </td>
-                  <td className="py-2.5 px-2.5 text-center">
+                  </TableCell>
+                  <TableCell className="text-center">
                     <input
                       type="number"
                       min={1}
@@ -536,10 +544,10 @@ export function RoiAnalysisView({
                           Math.min(10, Math.max(1, Number(e.target.value)))
                         )
                       }
-                      className="w-14 rounded-lg bg-sky-50/70 dark:bg-[#0B1222] border border-sky-400/60 dark:border-sky-500/40 px-2 py-1 text-center font-mono text-sky-700 dark:text-sky-300 focus:outline-none focus:ring-1 focus:ring-sky-400"
+                      className="w-14 rounded-md bg-background border border-input px-2 py-1 text-center font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                     />
-                  </td>
-                  <td className="py-2.5 px-2.5 text-center">
+                  </TableCell>
+                  <TableCell className="text-center">
                     <input
                       type="number"
                       min={1}
@@ -552,25 +560,25 @@ export function RoiAnalysisView({
                           Math.min(10, Math.max(1, Number(e.target.value)))
                         )
                       }
-                      className="w-14 rounded-lg bg-sky-50/70 dark:bg-[#0B1222] border border-sky-400/60 dark:border-sky-500/40 px-2 py-1 text-center font-mono text-sky-700 dark:text-sky-300 focus:outline-none focus:ring-1 focus:ring-sky-400"
+                      className="w-14 rounded-md bg-background border border-input px-2 py-1 text-center font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                     />
-                  </td>
-                  <td className="py-2.5 px-2.5 text-right font-mono font-semibold text-amber-600 dark:text-amber-300 tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-right font-mono font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
                     {s.roi.toFixed(2)}
-                  </td>
-                  <td className="py-2.5 px-2.5 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-300 tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                     {s.easeIndex.toFixed(2)}
-                  </td>
-                  <td className="py-2.5 px-2.5">
+                  </TableCell>
+                  <TableCell>
                     <CategoryBadge category={s.category} />
-                  </td>
-                  <td className="py-2.5 px-2.5 text-slate-600 dark:text-slate-300 max-w-[280px]">
+                  </TableCell>
+                  <TableCell className="text-muted-foreground max-w-[280px]">
                     {s.approach}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </div>
 

@@ -21,6 +21,15 @@ import { HEATMAP_INSIGHTS } from "@/data/gateExtendedData";
 import { ComputedSubject, formatNum } from "@/lib/gateCalculations";
 import { TrendBadge } from "@/components/ui/Badges";
 import { DarkChartTooltip } from "@/components/charts/ChartTooltip";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface WeightageMatrixViewProps {
   subjects: ComputedSubject[];
@@ -278,76 +287,76 @@ export function WeightageMatrixView({
           ))}
         </div>
 
-        {/* Desktop Table (>= md) */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[960px]">
-            <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <th className="py-2.5 px-3">Subject</th>
-                <th className="py-2.5 px-2 text-center">2021</th>
-                <th className="py-2.5 px-2 text-center">2022</th>
-                <th className="py-2.5 px-2 text-center">2023</th>
-                <th className="py-2.5 px-2 text-center">2024</th>
-                <th
-                  className="py-2.5 px-2 text-center cursor-pointer hover:text-slate-900 dark:hover:text-white"
+        {/* Desktop shadcn Table (>= md) */}
+        <div className="hidden md:block">
+          <Table className="min-w-[960px]">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Subject</TableHead>
+                <TableHead className="text-center">2021</TableHead>
+                <TableHead className="text-center">2022</TableHead>
+                <TableHead className="text-center">2023</TableHead>
+                <TableHead className="text-center">2024</TableHead>
+                <TableHead
+                  className="text-center cursor-pointer hover:text-foreground"
                   onClick={() => toggleSort("2025")}
                 >
                   <span className="inline-flex items-center gap-1">
-                    2025 <ArrowUpDown className="w-3 h-3" />
+                    2025 <ArrowUpDown className="size-3" />
                   </span>
-                </th>
-                <th
-                  className="py-2.5 px-3 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white"
+                </TableHead>
+                <TableHead
+                  className="text-right cursor-pointer hover:text-foreground"
                   onClick={() => toggleSort("avgMarks")}
                 >
                   <span className="inline-flex items-center gap-1 justify-end">
-                    5-Yr Avg <ArrowUpDown className="w-3 h-3" />
+                    5-Yr Avg <ArrowUpDown className="size-3" />
                   </span>
-                </th>
-                <th className="py-2.5 px-2 text-right">% Paper</th>
-                <th
-                  className="py-2.5 px-2 text-center cursor-pointer hover:text-slate-900 dark:hover:text-white"
+                </TableHead>
+                <TableHead className="text-right">% Paper</TableHead>
+                <TableHead
+                  className="text-center cursor-pointer hover:text-foreground"
                   onClick={() => toggleSort("rank")}
                 >
                   <span className="inline-flex items-center gap-1 justify-center">
-                    Rank <ArrowUpDown className="w-3 h-3" />
+                    Rank <ArrowUpDown className="size-3" />
                   </span>
-                </th>
-                <th className="py-2.5 px-2 text-center">Min–Max</th>
-                <th
-                  className="py-2.5 px-2 text-center cursor-pointer hover:text-slate-900 dark:hover:text-white"
+                </TableHead>
+                <TableHead className="text-center">Min–Max</TableHead>
+                <TableHead
+                  className="text-center cursor-pointer hover:text-foreground"
                   onClick={() => toggleSort("swing")}
                 >
                   <span className="inline-flex items-center gap-1 justify-center">
-                    Swing <ArrowUpDown className="w-3 h-3" />
+                    Swing <ArrowUpDown className="size-3" />
                   </span>
-                </th>
-                <th
-                  className="py-2.5 px-2 text-center cursor-pointer hover:text-slate-900 dark:hover:text-white"
+                </TableHead>
+                <TableHead
+                  className="text-center cursor-pointer hover:text-foreground"
                   onClick={() => toggleSort("change21to25")}
                 >
                   <span className="inline-flex items-center gap-1 justify-center">
-                    Δ 21–25 <ArrowUpDown className="w-3 h-3" />
+                    Δ 21–25 <ArrowUpDown className="size-3" />
                   </span>
-                </th>
-                <th className="py-2.5 px-3">25-Yr Trend</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/70 text-xs">
+                </TableHead>
+                <TableHead>25-Yr Trend</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {sortedSubjects.map((s) => (
-                <tr
+                <TableRow
                   key={s.id}
                   onClick={() => onInspectSubject(s.id)}
-                  className="hover:bg-indigo-50/70 dark:hover:bg-indigo-500/10 cursor-pointer transition-colors"
+                  className="cursor-pointer"
                 >
-                  <td className="py-2.5 px-3">
-                    <div className="font-semibold text-slate-900 dark:text-slate-100">
+                  <TableCell>
+                    <div className="font-semibold text-foreground">
                       {s.shortName}
                     </div>
-                    <div className="text-[11px] text-slate-500 truncate max-w-[220px]">
+                    <div className="text-[11px] text-muted-foreground truncate max-w-[220px]">
                       {s.name}
                     </div>
-                  </td>
+                  </TableCell>
                   {YEARS.map((yr) => {
                     const val = s.marks[yr];
                     const intensity =
@@ -355,79 +364,79 @@ export function WeightageMatrixView({
                         ? "bg-indigo-500/15 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-200 font-semibold"
                         : val >= 8
                         ? "bg-cyan-500/15 text-cyan-700 dark:text-cyan-200"
-                        : "text-slate-600 dark:text-slate-300";
+                        : "text-muted-foreground";
                     return (
-                      <td
+                      <TableCell
                         key={yr}
-                        className="py-2.5 px-2 text-center font-mono tabular-nums"
+                        className="text-center font-mono tabular-nums"
                       >
                         <span
                           className={`inline-block min-w-[28px] py-0.5 rounded ${intensity}`}
                         >
                           {val}
                         </span>
-                      </td>
+                      </TableCell>
                     );
                   })}
-                  <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                  <TableCell className="text-right font-mono font-bold text-foreground tabular-nums">
                     {formatNum(s.avgMarks, 1)}
-                  </td>
-                  <td className="py-2.5 px-2 text-right font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-muted-foreground tabular-nums">
                     {(s.paperShare * 100).toFixed(1)}%
-                  </td>
-                  <td className="py-2.5 px-2 text-center font-mono font-semibold text-indigo-600 dark:text-indigo-300">
+                  </TableCell>
+                  <TableCell className="text-center font-mono font-semibold text-indigo-600 dark:text-indigo-400">
                     #{s.rank}
-                  </td>
-                  <td className="py-2.5 px-2 text-center font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-center font-mono text-muted-foreground tabular-nums">
                     {s.minMarks}–{s.maxMarks}
-                  </td>
-                  <td className="py-2.5 px-2 text-center font-mono text-amber-600 dark:text-amber-300 tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-center font-mono text-amber-600 dark:text-amber-400 tabular-nums">
                     {s.swing}
-                  </td>
-                  <td className="py-2.5 px-2 text-center font-mono tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-center font-mono tabular-nums">
                     <span
                       className={
                         s.change21to25 > 0
                           ? "text-emerald-600 dark:text-emerald-400"
                           : s.change21to25 < 0
                           ? "text-rose-600 dark:text-rose-400"
-                          : "text-slate-500"
+                          : "text-muted-foreground"
                       }
                     >
                       {s.change21to25 > 0
                         ? `+${s.change21to25}`
                         : s.change21to25}
                     </span>
-                  </td>
-                  <td className="py-2.5 px-3">
+                  </TableCell>
+                  <TableCell>
                     <TrendBadge trend={s.trend25Yr} />
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 text-xs font-bold text-slate-900 dark:text-white">
-                <td className="py-3 px-3">TOTAL (must be 100)</td>
+            </TableBody>
+            <TableFooter>
+              <TableRow className="hover:bg-transparent font-bold text-foreground">
+                <TableCell>TOTAL (must be 100)</TableCell>
                 {yearTotals.map((t, idx) => (
-                  <td
+                  <TableCell
                     key={idx}
-                    className="py-3 px-2 text-center font-mono text-emerald-600 dark:text-emerald-300"
+                    className="text-center font-mono text-emerald-600 dark:text-emerald-400"
                   >
                     {t}
-                  </td>
+                  </TableCell>
                 ))}
-                <td className="py-3 px-3 text-right font-mono text-emerald-600 dark:text-emerald-300">
+                <TableCell className="text-right font-mono text-emerald-600 dark:text-emerald-400">
                   {formatNum(avgTotal, 1)}
-                </td>
-                <td className="py-3 px-2 text-right font-mono text-emerald-600 dark:text-emerald-300">
+                </TableCell>
+                <TableCell className="text-right font-mono text-emerald-600 dark:text-emerald-400">
                   100.0%
-                </td>
-                <td colSpan={5} className="py-3 px-3 text-slate-500 dark:text-slate-400 font-normal">
+                </TableCell>
+                <TableCell colSpan={5} className="text-muted-foreground font-normal">
                   All 5 annual splits sum cleanly to 100 marks.
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+                </TableCell>
+              </TableRow>
+            </TableFooter>
+          </Table>
         </div>
       </div>
 

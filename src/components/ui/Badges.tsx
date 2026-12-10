@@ -3,13 +3,15 @@
 import React from "react";
 import { RoiCategory, Tier, Trend } from "@/data/gateData";
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 export function TierBadge({ tier }: { tier: Tier }) {
   const styles: Record<Tier, string> = {
     A: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
     B: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30",
     C: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-    D: "bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30",
+    D: "bg-muted text-muted-foreground border-border",
   };
   const labels: Record<Tier, string> = {
     A: "Tier A · Almost every yr",
@@ -18,12 +20,13 @@ export function TierBadge({ tier }: { tier: Tier }) {
     D: "Tier D · Rare",
   };
   return (
-    <span
+    <Badge
+      variant="outline"
       title={labels[tier]}
-      className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${styles[tier]}`}
+      className={cn("rounded-md font-medium", styles[tier])}
     >
       Tier {tier}
-    </span>
+    </Badge>
   );
 }
 
@@ -39,33 +42,40 @@ export function CategoryBadge({ category }: { category: RoiCategory }) {
       "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/35",
   };
   return (
-    <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border whitespace-nowrap ${styles[category]}`}
-    >
+    <Badge variant="outline" className={cn("font-medium", styles[category])}>
       {category}
-    </span>
+    </Badge>
   );
 }
 
 export function TrendBadge({ trend }: { trend: Trend }) {
   if (trend === "Rising") {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-        <ArrowUpRight className="w-3.5 h-3.5" /> Rising
-      </span>
+      <Badge
+        variant="outline"
+        className="rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+      >
+        <ArrowUpRight className="size-3" /> Rising
+      </Badge>
     );
   }
   if (trend === "Falling") {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
-        <ArrowDownRight className="w-3.5 h-3.5" /> Falling
-      </span>
+      <Badge
+        variant="outline"
+        className="rounded-md bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
+      >
+        <ArrowDownRight className="size-3" /> Falling
+      </Badge>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-slate-500/15 text-slate-600 dark:text-slate-300 border border-slate-500/30">
-      <ArrowRight className="w-3.5 h-3.5" /> Stable
-    </span>
+    <Badge
+      variant="outline"
+      className="rounded-md bg-muted text-muted-foreground border-border"
+    >
+      <ArrowRight className="size-3" /> Stable
+    </Badge>
   );
 }
 
@@ -92,13 +102,14 @@ export function DifficultyDots({
         return (
           <span
             key={i}
-            className={`w-1.5 h-3 rounded-sm ${
-              filled ? color : "bg-slate-200 dark:bg-slate-700/70"
-            }`}
+            className={cn(
+              "h-3 w-1.5 rounded-sm",
+              filled ? color : "bg-muted"
+            )}
           />
         );
       })}
-      <span className="ml-1 text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+      <span className="ml-1 text-xs font-mono text-muted-foreground tabular-nums">
         {level}/{max}
       </span>
     </div>

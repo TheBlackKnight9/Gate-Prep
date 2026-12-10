@@ -39,6 +39,8 @@ export interface UserProgressState {
   practicedFamilies: number[];
   masteredFormulas: string[];
   completedDays: number[];
+  completedGaDays?: number[];
+  completedDrillDays?: number[];
   planConfig: PlanConfig;
   scopeAppliedV2?: boolean;
 }
@@ -115,6 +117,8 @@ export const DEFAULT_USER_PROGRESS: UserProgressState = {
   practicedFamilies: [],
   masteredFormulas: [],
   completedDays: [],
+  completedGaDays: [],
+  completedDrillDays: [],
   planConfig: DEFAULT_PLAN_CONFIG,
   scopeAppliedV2: true,
 };
@@ -461,14 +465,10 @@ export function getNextStudyRecommendation(
     (q) => !state.practicedFamilies.includes(q.id)
   ).length;
 
-  let suggestedDayNumber = 1;
-  for (let d = 1; d <= 60; d++) {
-    if (!state.completedDays.includes(d)) {
-      suggestedDayNumber = d;
-      break;
-    }
-    if (d === 60) suggestedDayNumber = 60;
-  }
+  const todayISO = getLocalTodayISO();
+  const diffDays = diffCalendarDays(state.planConfig.startDate, todayISO);
+  const suggestedDayNumber =
+    diffDays < 0 ? 1 : diffDays >= 60 ? 60 : diffDays + 1;
 
   return {
     primarySubject: chosenSubject,
@@ -2053,6 +2053,97 @@ function toISODate(d: Date): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+function toUtcDayNumber(iso: string): number {
+  const parts = iso.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) {
+    return Date.UTC(2026, 11, 7) / 86400000;
+  }
+  return Date.UTC(parts[0], parts[1] - 1, parts[2]) / 86400000;
+}
+
+export function diffCalendarDays(fromISO: string, toISO: string): number {
+  return Math.round(toUtcDayNumber(toISO) - toUtcDayNumber(fromISO));
+}
+
+export function getLocalTodayISO(now: Date = new Date()): string {
+  return toISODate(now);
+}
+
+export interface DateAwarePlanStatus {
+  todayISO: string;
+  todayDisplayDate: string;
+  isBeforeStart: boolean;
+  isAfterEnd: boolean;
+  daysUntilStart: number;
+  presentDayNumber: number;
+  presentDayTask: StudyDayTask;
+  missedDays: StudyDayTask[];
+  elapsedScheduledDays: number;
+  completedScheduledDays: number;
+  expectedMarksByToday: number;
+  scheduleDeltaDays: number;
+}
+
+export function getDateAwarePlanStatus(
+  plan: StudyDayTask[],
+  state: UserProgressState,
+  now: Date = new Date()
+): DateAwarePlanStatus {
+  const todayISO = getLocalTodayISO(now);
+  const todayDisplayDate = formatShortDate(now);
+  const diffDays = diffCalendarDays(state.planConfig.startDate, todayISO);
+
+  const isBeforeStart = diffDays < 0;
+  const isAfterEnd = diffDays >= plan.length;
+  const daysUntilStart = isBeforeStart ? Math.abs(diffDays) : 0;
+  const presentDayNumber = isBeforeStart
+    ? 1
+    : isAfterEnd
+    ? plan.length
+    : diffDays + 1;
+
+  const presentDayTask =
+    plan.find((d) => d.day === presentDayNumber) ?? plan[0];
+
+  const completedSet = new Set(state.completedDays);
+  const missedDays = isBeforeStart
+    ? []
+    : plan.filter(
+        (d) => d.day < presentDayNumber && !completedSet.has(d.day)
+      );
+
+  const elapsedScheduledDays = isBeforeStart
+    ? 0
+    : isAfterEnd
+    ? plan.length
+    : presentDayNumber;
+
+  const completedScheduledDays = plan.filter(
+    (d) => d.day <= elapsedScheduledDays && completedSet.has(d.day)
+  ).length;
+
+  const expectedMarksByToday = isBeforeStart
+    ? 0
+    : presentDayTask.projectedCumulativeMarks;
+
+  const scheduleDeltaDays = state.completedDays.length - elapsedScheduledDays;
+
+  return {
+    todayISO,
+    todayDisplayDate,
+    isBeforeStart,
+    isAfterEnd,
+    daysUntilStart,
+    presentDayNumber,
+    presentDayTask,
+    missedDays,
+    elapsedScheduledDays,
+    completedScheduledDays,
+    expectedMarksByToday,
+    scheduleDeltaDays,
+  };
 }
 
 export function generate60DayPlan(config: PlanConfig): StudyDayTask[] {
