@@ -284,9 +284,9 @@ export function SixtyDayPlanView({
 
       {/* Top Row: Next Day Spotlight + 60-Day Trajectory Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-5 glass-card rounded-2xl p-5 border border-indigo-500/30 flex flex-col justify-between">
+        <div className="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 border border-indigo-500/30 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                 <Sparkles className="size-3.5" />
                 {completedDays.length === 60
@@ -332,7 +332,7 @@ export function SixtyDayPlanView({
                       <span className="font-mono text-[10px] text-muted-foreground">
                         {idx + 1}.
                       </span>
-                      <span className="font-medium truncate max-w-[200px]">
+                      <span className="font-medium truncate max-w-[190px] sm:max-w-[200px]">
                         {t.topic.split(":")[0]}
                       </span>
                       <span className="font-mono text-[10px] text-muted-foreground">
@@ -362,16 +362,16 @@ export function SixtyDayPlanView({
               </strong>{" "}
               ({completionPct}%) · {totalSprintHours}h plan
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={() => onInspectSubject(nextDay.subjectId)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-indigo-400"
+                className="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-indigo-400 flex-1 sm:flex-initial"
               >
                 Open {nextDay.subjectShort} <ExternalLink className="w-3 h-3" />
               </button>
               <button
                 onClick={() => onToggleDayComplete(nextDay.day)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors flex-1 sm:flex-initial"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {completedDays.includes(nextDay.day)
@@ -451,8 +451,8 @@ export function SixtyDayPlanView({
         </div>
       </div>
 
-      {/* 5 Phase Filter Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      {/* 5 Phase Filter Cards (swipeable horizontal row on mobile, unchanged grid on sm/lg) */}
+      <div className="flex overflow-x-auto no-scrollbar gap-2.5 pb-1 sm:grid sm:grid-cols-2 lg:grid-cols-5 sm:gap-3 sm:overflow-visible sm:pb-0">
         {phaseList.map((ph) => {
           const active = phaseFilter === ph.id;
           const phaseDays = plan.filter((d) => d.phase === ph.id);
@@ -464,7 +464,7 @@ export function SixtyDayPlanView({
             <button
               key={ph.id}
               onClick={() => setPhaseFilter(active ? "ALL" : ph.id)}
-              className={`text-left glass-card rounded-2xl p-3.5 border transition-all ${
+              className={`min-w-[205px] sm:min-w-0 shrink-0 text-left glass-card rounded-2xl p-3.5 border transition-all ${
                 active
                   ? "border-indigo-500 ring-2 ring-indigo-500/20"
                   : "border-slate-200/80 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700"
@@ -559,7 +559,7 @@ export function SixtyDayPlanView({
             <div
               key={d.day}
               className={cn(
-                "glass-card rounded-2xl p-4 border transition-all",
+                "glass-card rounded-2xl p-3.5 sm:p-4 border transition-all",
                 done
                   ? "opacity-75 border-emerald-500/35 bg-emerald-500/5"
                   : isToday
@@ -573,7 +573,7 @@ export function SixtyDayPlanView({
                   : "border-border"
               )}
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
@@ -671,7 +671,7 @@ export function SixtyDayPlanView({
                           </span>
                           <span
                             className={cn(
-                              "truncate",
+                              "whitespace-normal sm:truncate leading-snug",
                               isTopicDone && "line-through opacity-80"
                             )}
                           >

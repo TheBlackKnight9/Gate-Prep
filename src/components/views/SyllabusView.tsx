@@ -498,8 +498,8 @@ export function SyllabusView({
       </div>
 
       {/* Interactive Syllabus List */}
-      <div className="glass-card rounded-2xl p-5">
-        <div className="flex items-center justify-between mb-3">
+      <div className="glass-card rounded-2xl p-3.5 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
             Showing {filtered.length} / {topics.length} Syllabus Topics (Sorted by Est. Marks)
           </h3>
@@ -581,7 +581,7 @@ export function SyllabusView({
 
                       <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                         <span>{t.concept}</span>
-                        <span className="inline-flex items-center gap-1.5 rounded bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-2 py-0.5 font-mono text-[11px] text-cyan-800 dark:text-cyan-200">
+                        <span className="inline-flex items-center gap-1.5 rounded bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-2 py-0.5 font-mono text-[11px] text-cyan-800 dark:text-cyan-200 max-w-full break-words">
                           {t.formulaTrick}
                           <button
                             onClick={() => handleCopy(t.id, t.formulaTrick)}
@@ -599,7 +599,7 @@ export function SyllabusView({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0 pl-7 lg:pl-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0 pl-0 sm:pl-7 lg:pl-0">
                     <select
                       value={tp.status}
                       onChange={(e) =>
@@ -631,7 +631,7 @@ export function SyllabusView({
                 </div>
 
                 {isOpen && subtopics.length > 0 && (
-                  <div className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-950/40 px-4 py-3 pl-11">
+                  <div className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-950/40 px-3 sm:px-4 py-3 pl-3 sm:pl-11">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                       {subtopics.map((sub) => {
                         const key = `${t.id}::${sub}`;

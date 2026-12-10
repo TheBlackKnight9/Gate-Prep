@@ -499,7 +499,7 @@ export function SubjectDetailView({
       </div>
 
       {/* Interactive Topic & Syllabus Tracker for This Subject */}
-      <div className="glass-card rounded-2xl p-5">
+      <div className="glass-card rounded-2xl p-3.5 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
             <BookCheck className="w-4 h-4 text-emerald-500" />
@@ -577,7 +577,7 @@ export function SubjectDetailView({
                         <strong className="text-slate-700 dark:text-slate-200">Typical Q:</strong>{" "}
                         {t.questionPattern}
                       </p>
-                      <div className="mt-2 inline-flex items-center gap-2 rounded-lg bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-2.5 py-1 font-mono text-[11px] text-cyan-800 dark:text-cyan-200">
+                      <div className="mt-2 inline-flex items-center gap-2 rounded-lg bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-2.5 py-1 font-mono text-[11px] text-cyan-800 dark:text-cyan-200 max-w-full break-words">
                         <span>{t.formulaTrick}</span>
                         <button
                           onClick={() => handleCopy(t.id, t.formulaTrick)}
@@ -595,7 +595,7 @@ export function SubjectDetailView({
                   </div>
 
                   {/* Interactive Tracking Controls */}
-                  <div className="flex flex-wrap items-center gap-2 shrink-0 pl-7 xl:pl-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0 pl-0 sm:pl-7 xl:pl-0">
                     <select
                       value={tp.status}
                       onChange={(e) =>
@@ -653,7 +653,7 @@ export function SubjectDetailView({
 
                 {/* Expanded Syllabus Subtopics Checklist */}
                 {isExpanded && subtopics.length > 0 && (
-                  <div className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-950/40 px-4 py-3 pl-11">
+                  <div className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-950/40 px-3 sm:px-4 py-3 pl-3 sm:pl-11">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                       Official GATE CS Syllabus Checkpoints
                     </div>

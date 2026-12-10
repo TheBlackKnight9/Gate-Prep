@@ -300,7 +300,7 @@ export function TopicsBankView({ subjects, topics }: TopicsBankViewProps) {
           onChange={(e) =>
             setSortBy(e.target.value as "rank" | "difficulty" | "id")
           }
-          className="h-8 rounded-lg bg-background border border-input px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className="h-9 sm:h-8 w-full sm:w-auto rounded-lg bg-background border border-input px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
         >
           <option value="rank">Sort: Highest Est. Marks</option>
           <option value="difficulty">Sort: Easiest First</option>
@@ -308,8 +308,66 @@ export function TopicsBankView({ subjects, topics }: TopicsBankViewProps) {
         </select>
       </div>
 
-      {/* Topics shadcn Table */}
-      <div className="glass-card rounded-2xl p-5">
+      {/* Topics View: Mobile Cards (< md) + Desktop shadcn Table (>= md) */}
+      <div className="glass-card rounded-2xl p-4 md:p-5">
+        {/* Mobile Cards (< md) */}
+        <div className="md:hidden flex flex-col gap-2.5">
+          {filtered.map((t) => (
+            <div
+              key={t.id}
+              className="rounded-lg border border-border bg-muted/30 p-3 flex flex-col gap-2"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400">
+                    {t.id}
+                  </span>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {t.shortSubject}
+                  </span>
+                  <TierBadge tier={t.tier} />
+                </div>
+                <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {formatNum(t.estMarksPerYear, 2)} m/yr · {(t.shareOfSubject * 100).toFixed(0)}%
+                </span>
+              </div>
+              <div className="text-xs font-semibold text-foreground">
+                {t.topic}
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <DifficultyDots level={t.difficulty} />
+              </div>
+              <div className="text-[11px] text-muted-foreground">
+                {t.concept}
+              </div>
+              <div className="flex items-start justify-between gap-2 rounded-md bg-muted/60 border border-border px-2.5 py-1.5 font-mono text-[11px] text-foreground">
+                <span className="break-words">{t.formulaTrick}</span>
+                <button
+                  onClick={() => handleCopy(t.id, t.formulaTrick)}
+                  title="Copy formula"
+                  className="text-muted-foreground hover:text-foreground shrink-0 mt-0.5"
+                >
+                  {copiedId === t.id ? (
+                    <Check className="size-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="size-3.5" />
+                  )}
+                </button>
+              </div>
+              <div className="text-[11px] text-muted-foreground">
+                <strong className="text-foreground/80">Typical Q:</strong> {t.questionPattern}
+              </div>
+            </div>
+          ))}
+          {filtered.length === 0 && (
+            <div className="py-10 text-center text-muted-foreground text-sm">
+              No concepts match your current filters.
+            </div>
+          )}
+        </div>
+
+        {/* Desktop shadcn Table (>= md) */}
+        <div className="hidden md:block">
         <Table className="min-w-[980px]">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -385,6 +443,7 @@ export function TopicsBankView({ subjects, topics }: TopicsBankViewProps) {
             )}
           </TableBody>
         </Table>
+        </div>
       </div>
     </div>
   );

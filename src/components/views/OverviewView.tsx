@@ -277,15 +277,15 @@ export function OverviewView({
       <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-5 items-stretch">
         {/* LEFT (40%): TODAY'S TARGET — shadcn Checkbox Checklist */}
         <Card className="flex flex-col justify-between py-0">
-          <CardHeader className="pt-4 pb-3 border-b border-border">
-            <div className="flex items-center justify-between gap-2 w-full col-span-2">
+          <CardHeader className="px-3.5 pt-3.5 pb-3 sm:px-5 sm:pt-4 border-b border-border">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 w-full col-span-2">
               <div className="flex items-center gap-2">
                 <Calendar className="size-4 text-muted-foreground" />
                 <CardTitle className="text-sm font-semibold">
                   Today&apos;s Target
                 </CardTitle>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {missedDays.length > 0 && (
                   <Badge
                     variant="destructive"
@@ -303,7 +303,7 @@ export function OverviewView({
               </div>
             </div>
 
-            <div className="col-span-2 flex items-center justify-between gap-2 pt-1.5">
+            <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1.5">
               <button
                 onClick={() => onOpenSubjectHub(todayPlan.subjectId)}
                 className="inline-flex items-center gap-1.5 text-base font-semibold text-foreground hover:text-muted-foreground transition-colors"
@@ -329,8 +329,8 @@ export function OverviewView({
             </div>
           </CardHeader>
 
-          <CardContent className="px-4 py-3 flex-1">
-            <ScrollArea className={cn(missedDayGroups.length > 0 ? "h-[280px] pr-2" : "")}>
+          <CardContent className="px-3 py-2.5 sm:px-4 sm:py-3 flex-1">
+            <ScrollArea className={cn(missedDayGroups.length > 0 ? "max-h-[320px] sm:h-[280px] pr-1.5 sm:pr-2" : "")}>
               <div className="flex flex-col gap-3">
                 {/* Today's Checklist Group */}
                 <div className="rounded-lg border border-border bg-background/60 divide-y divide-border">
@@ -343,7 +343,7 @@ export function OverviewView({
                         key={t.id}
                         htmlFor={checkId}
                         className={cn(
-                          "flex items-center justify-between gap-3 px-3 py-2.5 cursor-pointer transition-colors hover:bg-muted/50",
+                          "flex items-center justify-between gap-3 px-3 py-3 sm:py-2.5 min-h-[44px] sm:min-h-0 cursor-pointer transition-colors hover:bg-muted/50",
                           done && "bg-muted/30"
                         )}
                       >
@@ -384,7 +384,7 @@ export function OverviewView({
                   {hasTodayGa && (
                     <div
                       className={cn(
-                        "flex items-center justify-between gap-2 px-3 py-2.5 transition-colors hover:bg-muted/50",
+                        "flex items-center justify-between gap-2 px-3 py-3 sm:py-2.5 min-h-[44px] sm:min-h-0 transition-colors hover:bg-muted/50",
                         isTodayGaDone && "bg-muted/30"
                       )}
                     >
@@ -429,7 +429,7 @@ export function OverviewView({
                   <label
                     htmlFor={`today-drill-${todayPlan.day}`}
                     className={cn(
-                      "flex items-center justify-between gap-3 px-3 py-2.5 cursor-pointer transition-colors hover:bg-muted/50",
+                      "flex items-center justify-between gap-3 px-3 py-3 sm:py-2.5 min-h-[44px] sm:min-h-0 cursor-pointer transition-colors hover:bg-muted/50",
                       isTodayDrillDone && "bg-muted/30"
                     )}
                   >
@@ -528,7 +528,7 @@ export function OverviewView({
                                     <label
                                       key={t.id}
                                       htmlFor={tCheckId}
-                                      className="flex items-center justify-between gap-2 pl-8 pr-3 py-2 cursor-pointer hover:bg-muted/40 transition-colors"
+                                      className="flex items-center justify-between gap-2 pl-6 sm:pl-8 pr-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 cursor-pointer hover:bg-muted/40 transition-colors"
                                     >
                                       <div className="flex items-start gap-2.5 min-w-0">
                                         <Checkbox
@@ -573,7 +573,7 @@ export function OverviewView({
             </ScrollArea>
           </CardContent>
 
-          <CardFooter className="justify-between gap-2">
+          <CardFooter className="px-3.5 sm:px-5 justify-between gap-2 flex-wrap">
             <Button
               variant="ghost"
               size="sm"
@@ -587,6 +587,7 @@ export function OverviewView({
               size="sm"
               variant={isTodayDone ? "secondary" : "default"}
               onClick={() => onToggleDayComplete(todayPlan.day)}
+              className="flex-1 sm:flex-initial"
             >
               <CheckCircle2 data-icon="inline-start" />
               {isTodayDone
@@ -651,16 +652,16 @@ export function OverviewView({
       </div>
 
       {/* 5 Executive KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-        <Card size="sm" className="p-4 gap-2">
-          <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
+        <Card size="sm" className="p-3 sm:p-4 gap-1.5 sm:gap-2">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
             <span>Biggest Core-CS</span>
-            <Flame className="size-4 text-indigo-500 dark:text-indigo-400" />
+            <Flame className="size-4 text-indigo-500 dark:text-indigo-400 shrink-0" />
           </div>
-          <div className="text-2xl font-bold text-foreground tracking-tight">
+          <div className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
             {biggestCore.shortName}
           </div>
-          <div className="text-xs text-muted-foreground tabular-nums">
+          <div className="text-[11px] sm:text-xs text-muted-foreground tabular-nums">
             <span className="text-foreground font-semibold">
               {formatNum(biggestCore.avgMarks, 1)}
             </span>{" "}
@@ -668,29 +669,29 @@ export function OverviewView({
           </div>
         </Card>
 
-        <Card size="sm" className="p-4 gap-2">
-          <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+        <Card size="sm" className="p-3 sm:p-4 gap-1.5 sm:gap-2">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
             <span>Top-5 Subjects</span>
-            <Award className="size-4 text-cyan-500 dark:text-cyan-400" />
+            <Award className="size-4 text-cyan-500 dark:text-cyan-400 shrink-0" />
           </div>
-          <div className="text-2xl font-bold text-foreground tabular-nums">
+          <div className="text-xl sm:text-2xl font-bold text-foreground tabular-nums">
             {formatNum(top5Marks, 1)}
-            <span className="text-sm font-normal text-muted-foreground ml-1">/ 100</span>
+            <span className="text-xs sm:text-sm font-normal text-muted-foreground ml-1">/ 100</span>
           </div>
-          <div className="text-xs text-muted-foreground">
+          <div className="text-[11px] sm:text-xs text-muted-foreground">
             marks from just 5 subjects
           </div>
         </Card>
 
-        <Card size="sm" className="p-4 gap-2">
-          <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+        <Card size="sm" className="p-3 sm:p-4 gap-1.5 sm:gap-2">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
             <span>Quick-Win Marks</span>
-            <Zap className="size-4 text-emerald-500 dark:text-emerald-400" />
+            <Zap className="size-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
           </div>
-          <div className="text-2xl font-bold text-foreground tabular-nums">
+          <div className="text-xl sm:text-2xl font-bold text-foreground tabular-nums">
             {formatNum(quickWinMarks, 1)}
           </div>
-          <div className="text-xs text-muted-foreground tabular-nums">
+          <div className="text-[11px] sm:text-xs text-muted-foreground tabular-nums">
             in only{" "}
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
               {quickWinHours}
@@ -699,31 +700,31 @@ export function OverviewView({
           </div>
         </Card>
 
-        <Card size="sm" className="p-4 gap-2">
-          <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+        <Card size="sm" className="p-3 sm:p-4 gap-1.5 sm:gap-2">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
             <span>Evergreen Topics</span>
-            <Layers className="size-4 text-teal-500 dark:text-teal-400" />
+            <Layers className="size-4 text-teal-500 dark:text-teal-400 shrink-0" />
           </div>
-          <div className="text-2xl font-bold text-foreground tabular-nums">
+          <div className="text-xl sm:text-2xl font-bold text-foreground tabular-nums">
             {tierACount}
-            <span className="text-sm font-normal text-muted-foreground ml-1">
+            <span className="text-xs sm:text-sm font-normal text-muted-foreground ml-1">
               / {topics.length}
             </span>
           </div>
-          <div className="text-xs text-muted-foreground">
+          <div className="text-[11px] sm:text-xs text-muted-foreground">
             Tier A concepts appear almost every year
           </div>
         </Card>
 
-        <Card size="sm" className="p-4 gap-2">
-          <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+        <Card size="sm" className="col-span-2 lg:col-span-1 p-3 sm:p-4 gap-1.5 sm:gap-2">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
             <span>Best Core ROI</span>
-            <TrendingUp className="size-4 text-amber-500 dark:text-amber-400" />
+            <TrendingUp className="size-4 text-amber-500 dark:text-amber-400 shrink-0" />
           </div>
-          <div className="text-2xl font-bold text-foreground">
+          <div className="text-xl sm:text-2xl font-bold text-foreground">
             {bestRoiCore.shortName}
           </div>
-          <div className="text-xs text-muted-foreground tabular-nums">
+          <div className="text-[11px] sm:text-xs text-muted-foreground tabular-nums">
             <span className="text-amber-600 dark:text-amber-400 font-semibold">
               {bestRoiCore.roi.toFixed(2)}
             </span>{" "}
@@ -745,8 +746,8 @@ export function OverviewView({
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Button size="sm" onClick={() => onOpenSubjectHub(selected.id)}>
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <Button size="sm" className="w-full sm:w-auto" onClick={() => onOpenSubjectHub(selected.id)}>
               Open &amp; Track {selected.shortName}
               <ArrowRight data-icon="inline-end" />
             </Button>
@@ -761,7 +762,7 @@ export function OverviewView({
               id="subject-select"
               value={selected.id}
               onChange={(e) => onSelectSubject(e.target.value)}
-              className="h-8 rounded-lg bg-background border border-input px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-9 sm:h-8 flex-1 sm:flex-initial rounded-lg bg-background border border-input px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
               {subjects.map((s) => (
                 <option key={s.id} value={s.id} className="bg-popover text-popover-foreground">
@@ -773,7 +774,7 @@ export function OverviewView({
         </div>
 
         {/* Quick Pills */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0 gap-2">
           {subjects.map((s) => {
             const active = s.id === selected.id;
             const sum = getSubjectCompletion(s, topics, progress);
@@ -782,7 +783,7 @@ export function OverviewView({
                 key={s.id}
                 onClick={() => onSelectSubject(s.id)}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-medium transition-all border",
+                  "px-3 py-1.5 rounded-lg text-xs font-medium transition-all border shrink-0 whitespace-nowrap",
                   active
                     ? "bg-primary text-primary-foreground border-primary shadow-sm"
                     : "bg-muted/50 text-muted-foreground border-border hover:bg-muted hover:text-foreground"

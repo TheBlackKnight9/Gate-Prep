@@ -452,6 +452,21 @@ export default function HomePage() {
               <Button
                 variant="outline"
                 size="xs"
+                onClick={() => setActiveTab("plan60")}
+                className="inline-flex sm:hidden items-center gap-1 font-mono"
+                title="Open 60-Day Study Plan"
+              >
+                <span>D{dateStatus.presentDayNumber}</span>
+                {dateStatus.missedDays.length > 0 && (
+                  <span className="text-rose-500 font-bold">
+                    +{dateStatus.missedDays.length}
+                  </span>
+                )}
+              </Button>
+
+              <Button
+                variant="outline"
+                size="xs"
                 onClick={() => setActiveTab("syllabus")}
                 className="inline-flex md:hidden font-mono"
                 title="View Syllabus Progress"
@@ -612,7 +627,7 @@ export default function HomePage() {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-20 md:pb-6">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 pb-24 md:pb-6">
         {activeTab === "overview" && (
           <OverviewView
             subjects={computedSubjects}
@@ -716,7 +731,7 @@ export default function HomePage() {
       {/* Mobile Bottom Navigation Dock */}
       <nav
         aria-label="Mobile quick navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur-md px-1 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur-md shadow-lg px-1.5 py-1 pb-[max(0.35rem,env(safe-area-inset-bottom))]"
       >
         <div className="grid grid-cols-5 gap-1">
           {(
