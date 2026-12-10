@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BarChart3,
   BookCheck,
   CalendarDays,
+  Cloud,
   Compass,
   Cpu,
   FileText,
@@ -13,8 +14,10 @@ import {
   LayoutDashboard,
   ListChecks,
   Moon,
+  RefreshCw,
   Sun,
   Trophy,
+  User,
   Zap,
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
@@ -46,6 +49,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+  AccountSyncDialog,
+  AppSettingsPayload,
+  AuthUser,
+  CloudState,
+} from "@/components/AccountSyncDialog";
 import { OverviewView } from "@/components/views/OverviewView";
 import { SubjectDetailView } from "@/components/views/SubjectDetailView";
 import { SyllabusView } from "@/components/views/SyllabusView";
@@ -87,6 +96,62 @@ export default function HomePage() {
     DEFAULT_USER_PROGRESS
   );
   const [hydrated, setHydrated] = useState(false);
+
+  // Cloud auth & multi-device sync state
+  const [dbConfigured, setDbConfigured] = useState(true);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [syncStatus, setSyncStatus] = useState<
+    "idle" | "saving" | "synced" | "error"
+  >("idle");
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [accountDialogOpen, setAccountDialogOpen] = useState(false);
+  const skipNextCloudSaveRef = useRef(false);
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const applyCloudState = useCallback((cloud: CloudState | null) => {
+    if (!cloud) return;
+    const hasProgress =
+      cloud.progress && Object.keys(cloud.progress).length > 0;
+    const hasSettings =
+      cloud.settings && Object.keys(cloud.settings).length > 0;
+
+    if (!hasProgress && !hasSettings) return;
+
+    skipNextCloudSaveRef.current = true;
+
+    if (hasProgress && cloud.progress) {
+      const mergedConfig = {
+        ...DEFAULT_USER_PROGRESS.planConfig,
+        ...(cloud.progress.planConfig ?? {}),
+      };
+      setProgress({
+        ...DEFAULT_USER_PROGRESS,
+        ...cloud.progress,
+        scopeAppliedV2: true,
+        planConfig: mergedConfig,
+      });
+    }
+
+    if (hasSettings && cloud.settings) {
+      if (cloud.settings.assumptions) setAssumptions(cloud.settings.assumptions);
+      if (cloud.settings.milestones) setMilestones(cloud.settings.milestones);
+      if (
+        Array.isArray(cloud.settings.subjectsInput) &&
+        cloud.settings.subjectsInput.length === 12
+      ) {
+        setSubjectsInput(cloud.settings.subjectsInput);
+      }
+      if (cloud.settings.selectedSubjectId) {
+        setSelectedSubjectId(cloud.settings.selectedSubjectId);
+      }
+    }
+
+    if (cloud.updatedAt) {
+      setLastSyncedAt(cloud.updatedAt);
+    }
+    setSyncStatus("synced");
+  }, []);
 
   // Restore saved model inputs and personal study progress from localStorage
   useEffect(() => {
@@ -156,6 +221,129 @@ export default function HomePage() {
       // Ignore quota issues
     }
   }, [progress, hydrated]);
+
+  // Check active cloud session on mount
+  useEffect(() => {
+    if (!hydrated) return;
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        setDbConfigured(Boolean(data.dbConfigured));
+        if (data.user) {
+          setUser(data.user);
+          applyCloudState(data.state ?? null);
+        }
+      } catch {
+        // Offline or network error — localStorage remains active
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [hydrated, applyCloudState]);
+
+  const pushToCloud = useCallback(
+    async (
+      prog: UserProgressState,
+      settingsPayload: AppSettingsPayload
+    ): Promise<void> => {
+      setSyncStatus("saving");
+      setSyncError(null);
+      try {
+        const res = await fetch("/api/progress", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ progress: prog, settings: settingsPayload }),
+          keepalive: true,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 401) {
+            setUser(null);
+            setSyncStatus("idle");
+            return;
+          }
+          setSyncStatus("error");
+          setSyncError(data?.error || "Failed to save progress.");
+          return;
+        }
+        setSyncStatus("synced");
+        setLastSyncedAt(data.updatedAt ?? new Date().toISOString());
+      } catch {
+        setSyncStatus("error");
+        setSyncError("Network error while syncing.");
+      }
+    },
+    []
+  );
+
+  const pullFromCloud = useCallback(async (): Promise<void> => {
+    try {
+      const res = await fetch("/api/progress", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.state) {
+        applyCloudState(data.state);
+      }
+    } catch {
+      // Ignore transient network errors on pull
+    }
+  }, [applyCloudState]);
+
+  // Auto-sync progress & settings to Postgres whenever modified while signed in
+  useEffect(() => {
+    if (!hydrated || !user) return;
+    if (skipNextCloudSaveRef.current) {
+      skipNextCloudSaveRef.current = false;
+      return;
+    }
+
+    if (syncTimerRef.current) {
+      clearTimeout(syncTimerRef.current);
+    }
+
+    const settingsPayload: AppSettingsPayload = {
+      assumptions,
+      milestones,
+      subjectsInput,
+      selectedSubjectId,
+    };
+
+    setSyncStatus("saving");
+    syncTimerRef.current = setTimeout(() => {
+      void pushToCloud(progress, settingsPayload);
+    }, 600);
+
+    return () => {
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+      }
+    };
+  }, [
+    hydrated,
+    user,
+    progress,
+    assumptions,
+    milestones,
+    subjectsInput,
+    selectedSubjectId,
+    pushToCloud,
+  ]);
+
+  // Refresh from cloud when switching back to this device/tab
+  useEffect(() => {
+    if (!user) return;
+    const handleFocus = () => {
+      if (syncStatus === "saving") return;
+      void pullFromCloud();
+    };
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
+  }, [user, syncStatus, pullFromCloud]);
 
   const computedSubjects = useMemo(
     () => computeSubjects(subjectsInput, assumptions),
@@ -508,6 +696,43 @@ export default function HomePage() {
                 )}
               </Button>
 
+              <Button
+                variant={user ? "secondary" : "outline"}
+                size="xs"
+                onClick={() => setAccountDialogOpen(true)}
+                className="sm:h-7 sm:px-2.5 inline-flex items-center gap-1.5 text-[11px]"
+                title={
+                  user
+                    ? `Signed in as @${user.username} (${syncStatus})`
+                    : "Sign in or create account to sync across devices"
+                }
+              >
+                {user ? (
+                  <>
+                    {syncStatus === "saving" ? (
+                      <RefreshCw className="size-3 animate-spin" />
+                    ) : (
+                      <Cloud
+                        className={cn(
+                          "size-3",
+                          syncStatus === "error"
+                            ? "text-destructive"
+                            : "text-emerald-500"
+                        )}
+                      />
+                    )}
+                    <span className="max-w-[72px] sm:max-w-[110px] truncate font-medium">
+                      @{user.username}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <User className="size-3" />
+                    <span className="hidden sm:inline">Sign In</span>
+                  </>
+                )}
+              </Button>
+
               <div
                 role="group"
                 aria-label="Theme switcher"
@@ -727,6 +952,44 @@ export default function HomePage() {
 
         {activeTab === "notes" && <NotesView />}
       </main>
+
+      <AccountSyncDialog
+        open={accountDialogOpen}
+        onOpenChange={setAccountDialogOpen}
+        dbConfigured={dbConfigured}
+        user={user}
+        syncStatus={syncStatus}
+        lastSyncedAt={lastSyncedAt}
+        syncError={syncError}
+        currentState={{
+          progress,
+          settings: {
+            assumptions,
+            milestones,
+            subjectsInput,
+            selectedSubjectId,
+          },
+        }}
+        onAuthSuccess={(authedUser, cloudState) => {
+          setUser(authedUser);
+          applyCloudState(cloudState);
+        }}
+        onSignedOut={() => {
+          setUser(null);
+          setSyncStatus("idle");
+          setLastSyncedAt(null);
+          setSyncError(null);
+        }}
+        onManualPush={() =>
+          pushToCloud(progress, {
+            assumptions,
+            milestones,
+            subjectsInput,
+            selectedSubjectId,
+          })
+        }
+        onManualPull={pullFromCloud}
+      />
 
       {/* Mobile Bottom Navigation Dock */}
       <nav
