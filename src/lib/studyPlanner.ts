@@ -64,16 +64,16 @@ export const CUSTOM_OPTIONAL_TOC_IDS = new Set([
 const PREREQ_TOPIC_SEQUENCE = [
   // Digital Logic
   "DL-21", "DL-24", "DL-20", "DL-22", "DL-23",
-  // DBMS
-  "DBMS-68", "DBMS-66", "DBMS-63", "DBMS-64", "DBMS-65", "DBMS-67",
+  // DBMS (ER -> Keys/Normalisation -> Relational Algebra -> SQL -> Transactions -> File Org/B+ Trees)
+  "DBMS-68", "DBMS-63", "DBMS-66", "DBMS-64", "DBMS-65", "DBMS-67",
   // Compiler
   "CD-51", "CD-50", "CD-52", "CD-53", "CD-54", "CD-55",
   // GA
   "GA-01", "GA-02", "GA-03", "GA-04", "GA-05", "GA-06", "GA-07",
   // COA
   "COA-28", "COA-27", "COA-29", "COA-26", "COA-25", "COA-30", "COA-31",
-  // PDS
-  "PDS-32", "PDS-34", "PDS-35", "PDS-36", "PDS-33", "PDS-38", "PDS-37",
+  // PDS (C pointers/recursion -> Scope -> Linked lists -> Stack/Queue -> Trees -> DS complexity -> Hashing)
+  "PDS-32", "PDS-34", "PDS-36", "PDS-35", "PDS-33", "PDS-38", "PDS-37",
   // Engg Maths
   "EM-10", "EM-09", "EM-08", "EM-13", "EM-11", "EM-12",
   // Discrete Maths
@@ -91,6 +91,13 @@ const PREREQ_TOPIC_SEQUENCE = [
 const PREREQ_ORDER_INDEX = new Map<string, number>(
   PREREQ_TOPIC_SEQUENCE.map((id, idx) => [id, idx])
 );
+
+export function sortTopicIdsByPrereq(topicIds: string[]): string[] {
+  return Array.from(new Set(topicIds)).sort(
+    (a, b) =>
+      (PREREQ_ORDER_INDEX.get(a) ?? 999) - (PREREQ_ORDER_INDEX.get(b) ?? 999)
+  );
+}
 
 export type TopicScopeTag = "core" | "optional" | "skipped";
 
@@ -563,24 +570,24 @@ const CUSTOM_60_DAY_BLUEPRINT: DayBlueprint[] = [
     phase: "Phase 1: Quick Wins",
     subjectShort: "DBMS",
     subjectId: "DBMS",
-    title: "1. ER Model -> Relational Algebra & FD/Candidate Key Foundations",
-    topicIds: ["DBMS-68", "DBMS-66", "DBMS-63"],
+    title: "1. ER Model -> Functional Dependencies, Keys & Normalisation (3NF/BCNF)",
+    topicIds: ["DBMS-68", "DBMS-63"],
     focusNote:
-      "Schema & query foundation first: ER-to-table mapping -> Relational algebra operators -> X+ closures & keys.",
+      "Schema foundation first: ER-to-table mapping -> X+ closures, candidate keys & lossless 3NF/BCNF decomposition.",
     dailyGaTask: "30m GA: Percent, Ratio, Profit-Loss (GA-03) — 12 Qs",
-    drillOrMockTask: "ER reduction + Relation Algebra bounds + Key closure drills",
-    projectedCumulativeMarks: 7.2,
+    drillOrMockTask: "Family #28 (BCNF 150s) + ER reduction & Key closure drills",
+    projectedCumulativeMarks: 7.4,
   },
   {
     phase: "Phase 1: Quick Wins",
     subjectShort: "DBMS",
     subjectId: "DBMS",
-    title: "2. Normalisation (3NF/BCNF/Decomposition) -> SQL Queries",
-    topicIds: ["DBMS-63", "DBMS-64"],
+    title: "2. Relational Algebra & Calculus -> SQL Queries (Joins/Group By/NULL)",
+    topicIds: ["DBMS-66", "DBMS-64"],
     focusNote:
-      "Builds on keys & relational algebra: Lossless/dep-preserving 3NF/BCNF -> SQL joins, GROUP BY, HAVING & NULL.",
+      "Query theory before syntax: Relational algebra operators & query equivalence -> SQL joins, GROUP BY, HAVING & NULL.",
     dailyGaTask: "30m GA: Time, Speed, Distance & Pipes (GA-04) — 12 Qs",
-    drillOrMockTask: "Families #28 (BCNF 150s), #30 (SQL 120s) + Formula DBMS-F2",
+    drillOrMockTask: "Family #30 (SQL 120s) + Formula DBMS-F2 + Relational Algebra bounds",
     projectedCumulativeMarks: 9.4,
   },
   {
@@ -746,10 +753,10 @@ const CUSTOM_60_DAY_BLUEPRINT: DayBlueprint[] = [
     phase: "Phase 2: Foundation + ROI",
     subjectShort: "PDS",
     subjectId: "PDS",
-    title: "2. Scope & Parameter Passing -> C Recursion Call Stack Tracing",
-    topicIds: ["PDS-34", "PDS-32"],
+    title: "2. C Recursion Call Stack Tracing -> Scope & Parameter Passing",
+    topicIds: ["PDS-32", "PDS-34"],
     focusNote:
-      "Scoping before recursion: Static/dynamic scope, call-by-value/ref -> Recursion trees & Error Log Re-solve #1.",
+      "Recursion call stacks first, then static/dynamic scope & call-by-value/ref semantics + Error Log Re-solve #1.",
     dailyGaTask: "20m GA Daily Maintenance (5 Mixed Qs)",
     drillOrMockTask: "Family #12 (C output tracing 150s) + 15 Recursion PYQs",
     projectedCumulativeMarks: 43.3,
@@ -758,10 +765,10 @@ const CUSTOM_60_DAY_BLUEPRINT: DayBlueprint[] = [
     phase: "Phase 2: Foundation + ROI",
     subjectShort: "PDS",
     subjectId: "PDS",
-    title: "3. Linear Data Structures: Stacks, Queues & Linked Lists",
-    topicIds: ["PDS-35", "PDS-36"],
+    title: "3. Linear Data Structures: Linked Lists -> Stacks & Queues",
+    topicIds: ["PDS-36", "PDS-35"],
     focusNote:
-      "Pointer DS foundation before trees: Postfix eval, circular queue, linked list reversal & cycle detection.",
+      "Pointer DS foundation first: Linked list reversal & cycle detection -> Postfix eval & circular queue.",
     dailyGaTask: "20m GA Daily Maintenance (5 Mixed Qs)",
     drillOrMockTask: "15 Stack/Queue/Linked-List GATE PYQs",
     projectedCumulativeMarks: 46.1,
@@ -929,8 +936,8 @@ const CUSTOM_60_DAY_BLUEPRINT: DayBlueprint[] = [
     phase: "Phase 3: High Score, Heavy",
     subjectShort: "Discrete Maths",
     subjectId: "DM",
-    title: "5. Discrete Maths Combinatorics & Graph PYQ Marathon",
-    topicIds: ["DM-14", "DM-15", "DM-16"],
+    title: "5. Discrete Maths Sets/Relations, Combinatorics & Graph PYQ Marathon",
+    topicIds: ["DM-16", "DM-15", "DM-14"],
     focusNote:
       "DM can swing up to 12 marks — drill 20 mixed DM GATE PYQs to lock in accuracy.",
     dailyGaTask: "15m GA Speed Drill",
@@ -1309,24 +1316,24 @@ const FULL_60_DAY_BLUEPRINT: DayBlueprint[] = [
     phase: "Phase 1: Quick Wins",
     subjectShort: "DBMS",
     subjectId: "DBMS",
-    title: "1. ER Model -> Relational Algebra & FD/Candidate Key Foundations",
-    topicIds: ["DBMS-68", "DBMS-66", "DBMS-63"],
+    title: "1. ER Model -> Functional Dependencies, Keys & Normalisation (3NF/BCNF)",
+    topicIds: ["DBMS-68", "DBMS-63"],
     focusNote:
-      "Schema & query foundation first: ER-to-table -> Relational algebra -> X+ closures & candidate keys.",
+      "Schema foundation first: ER-to-table -> X+ closures, candidate keys & lossless 3NF/BCNF decomposition.",
     dailyGaTask: "30m GA: Percent, Ratio, Profit-Loss (GA-03) — 12 Qs",
-    drillOrMockTask: "ER reduction + Relational Algebra + Key closure drills",
-    projectedCumulativeMarks: 7.2,
+    drillOrMockTask: "Family #28 (BCNF 150s) + ER reduction & Key closure drills",
+    projectedCumulativeMarks: 7.4,
   },
   {
     phase: "Phase 1: Quick Wins",
     subjectShort: "DBMS",
     subjectId: "DBMS",
-    title: "2. Normalisation (3NF/BCNF/Decomposition) -> SQL Queries",
-    topicIds: ["DBMS-63", "DBMS-64"],
+    title: "2. Relational Algebra & Calculus -> SQL Queries (Joins/Group By/NULL)",
+    topicIds: ["DBMS-66", "DBMS-64"],
     focusNote:
-      "Builds on keys & algebra: Lossless/dep-preserving 3NF/BCNF -> SQL joins, GROUP BY, HAVING & NULL.",
+      "Query theory before syntax: Relational algebra operators -> SQL joins, GROUP BY, HAVING & NULL.",
     dailyGaTask: "30m GA: Time, Speed, Distance & Pipes (GA-04) — 12 Qs",
-    drillOrMockTask: "Families #28 (BCNF 150s), #30 (SQL 120s) + Formula DBMS-F2",
+    drillOrMockTask: "Family #30 (SQL 120s) + Formula DBMS-F2 + Relational Algebra bounds",
     projectedCumulativeMarks: 9.4,
   },
   {
@@ -1492,10 +1499,10 @@ const FULL_60_DAY_BLUEPRINT: DayBlueprint[] = [
     phase: "Phase 2: Foundation + ROI",
     subjectShort: "PDS",
     subjectId: "PDS",
-    title: "2. Scope & Parameter Passing -> C Recursion Call Stack Tracing",
-    topicIds: ["PDS-34", "PDS-32"],
+    title: "2. C Recursion Call Stack Tracing -> Scope & Parameter Passing",
+    topicIds: ["PDS-32", "PDS-34"],
     focusNote:
-      "Static vs dynamic scope before recursion -> Trace recursive call trees & re-solve Day 12 error log.",
+      "Trace recursive call trees first, then static vs dynamic scope & parameter passing + re-solve Day 12 error log.",
     dailyGaTask: "20m GA Daily Maintenance (5 Mixed Qs)",
     drillOrMockTask: "Family #12 (C output tracing 150s) + 15 Recursion PYQs",
     projectedCumulativeMarks: 46.7,
@@ -1504,10 +1511,10 @@ const FULL_60_DAY_BLUEPRINT: DayBlueprint[] = [
     phase: "Phase 2: Foundation + ROI",
     subjectShort: "PDS",
     subjectId: "PDS",
-    title: "3. Linear DS: Stacks, Queues & Linked Lists",
-    topicIds: ["PDS-35", "PDS-36"],
+    title: "3. Linear DS: Linked Lists -> Stacks & Queues",
+    topicIds: ["PDS-36", "PDS-35"],
     focusNote:
-      "Pointer DS foundation before trees: Postfix eval, circular queue mod-n & linked list pointer ops.",
+      "Pointer DS foundation before trees: Linked list pointer ops -> Postfix eval & circular queue mod-n.",
     dailyGaTask: "20m GA Daily Maintenance (5 Mixed Qs)",
     drillOrMockTask: "15 Stack/Queue/Linked-List GATE PYQs",
     projectedCumulativeMarks: 49.5,
@@ -1807,8 +1814,8 @@ const FULL_60_DAY_BLUEPRINT: DayBlueprint[] = [
     phase: "Phase 3: High Score, Heavy",
     subjectShort: "TOC",
     subjectId: "TOC",
-    title: "4. TOC Closure + Decidability Speed Drill",
-    topicIds: ["TOC-47", "TOC-48", "TOC-45"],
+    title: "4. TOC Regular, Closure + Decidability Speed Drill",
+    topicIds: ["TOC-45", "TOC-47", "TOC-48"],
     focusNote:
       "Lock in rock-steady 8 marks in TOC: 20 rapid classification/decidability PYQs.",
     dailyGaTask: "15m GA Speed Drill",
@@ -2180,7 +2187,7 @@ export function generate60DayPlan(config: PlanConfig): StudyDayTask[] {
       subjectShort: bp.subjectShort,
       subjectId: bp.subjectId,
       title,
-      topicIds: bp.topicIds,
+      topicIds: sortTopicIdsByPrereq(bp.topicIds),
       focusNote,
       dailyGaTask: bp.dailyGaTask,
       drillOrMockTask: bp.drillOrMockTask,

@@ -36,7 +36,6 @@ import {
 import { ComputedTopic } from "@/lib/gateCalculations";
 import { DarkChartTooltip } from "@/components/charts/ChartTooltip";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface SixtyDayPlanViewProps {
@@ -304,9 +303,46 @@ export function SixtyDayPlanView({
             <h3 className="mt-2.5 text-lg font-bold text-slate-900 dark:text-white">
               {nextDay.subjectShort}: {nextDay.title}
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               {nextDay.focusNote}
             </p>
+
+            {/* Learning Sequence Topics for Spotlight Day */}
+            <div className="mt-3 flex flex-col gap-1">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Learning Sequence
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {nextDay.topicIds.map((tid, idx) => {
+                  const t = topicMap.get(tid);
+                  if (!t) return null;
+                  const st = getTopicProgress(progress, tid).status;
+                  const isTopicDone = st === "completed" || st === "revised";
+                  return (
+                    <span
+                      key={tid}
+                      title={t.topic}
+                      className={cn(
+                        "inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md border",
+                        isTopicDone
+                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 line-through"
+                          : "bg-muted/60 text-foreground border-border"
+                      )}
+                    >
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {idx + 1}.
+                      </span>
+                      <span className="font-medium truncate max-w-[200px]">
+                        {t.topic.split(":")[0]}
+                      </span>
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        (Tier {t.tier})
+                      </span>
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
 
             <div className="mt-3 space-y-1.5 text-xs">
               <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-emerald-800 dark:text-emerald-200">
@@ -608,28 +644,47 @@ export function SixtyDayPlanView({
                 {d.focusNote}
               </p>
 
-              {/* Topic Chips linked to live syllabus state */}
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {d.topicIds.map((tid) => {
-                  const t = topicMap.get(tid);
-                  if (!t) return null;
-                  const st = getTopicProgress(progress, tid).status;
-                  const isTopicDone = st === "completed" || st === "revised";
-                  return (
-                    <span
-                      key={tid}
-                      title={t.topic}
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-md border ${
-                        isTopicDone
-                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
-                          : "bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800"
-                      }`}
-                    >
-                      {isTopicDone ? "✓ " : ""}
-                      {tid} (Tier {t.tier})
-                    </span>
-                  );
-                })}
+              {/* Topic Sequence linked to live syllabus state (strict prerequisite learning order) */}
+              <div className="mt-2.5 flex flex-col gap-1">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Topic Sequence (Learn in Order)
+                </div>
+                <div className="flex flex-col gap-1">
+                  {d.topicIds.map((tid, idx) => {
+                    const t = topicMap.get(tid);
+                    if (!t) return null;
+                    const st = getTopicProgress(progress, tid).status;
+                    const isTopicDone = st === "completed" || st === "revised";
+                    return (
+                      <div
+                        key={tid}
+                        className={cn(
+                          "flex items-center justify-between gap-2 text-[11px] px-2.5 py-1 rounded-md border",
+                          isTopicDone
+                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                            : "bg-muted/40 text-foreground border-border"
+                        )}
+                      >
+                        <span className="flex items-center gap-1.5 min-w-0">
+                          <span className="font-mono text-[10px] text-muted-foreground shrink-0">
+                            {isTopicDone ? "✓" : `${idx + 1}.`}
+                          </span>
+                          <span
+                            className={cn(
+                              "truncate",
+                              isTopicDone && "line-through opacity-80"
+                            )}
+                          >
+                            {t.topic}
+                          </span>
+                        </span>
+                        <span className="font-mono text-[10px] text-muted-foreground shrink-0">
+                          {tid} · Tier {t.tier}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="mt-3 pt-2.5 border-t border-slate-200/70 dark:border-slate-800/70 space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
