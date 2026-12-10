@@ -109,6 +109,24 @@ export default function HomePage() {
   const skipNextCloudSaveRef = useRef(false);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Mobile Instagram-like swipe navigation state
+  const [dragOffsetX, setDragOffsetX] = useState(0);
+  const [isSwiping, setIsSwiping] = useState(false);
+  const [slideAnim, setSlideAnim] = useState<{
+    key: number;
+    dir: "left" | "right";
+  } | null>(null);
+  const [swipeHint, setSwipeHint] = useState<{
+    label: string;
+    side: "left" | "right";
+  } | null>(null);
+  const touchSwipeRef = useRef<{
+    x: number;
+    y: number;
+    time: number;
+    locked: "x" | "y" | null;
+  } | null>(null);
+
   const applyCloudState = useCallback((cloud: CloudState | null) => {
     if (!cloud) return;
     const hasProgress =
@@ -614,6 +632,179 @@ export default function HomePage() {
     },
   ];
 
+  const mobileDockTabs: Array<{
+    id: TabId;
+    label: string;
+    icon: React.ReactNode;
+  }> = [
+    {
+      id: "overview",
+      label: "Home",
+      icon: <LayoutDashboard className="size-4" />,
+    },
+    {
+      id: "subject",
+      label: selectedSubjectId,
+      icon: <Layers className="size-4" />,
+    },
+    {
+      id: "syllabus",
+      label: "Syllabus",
+      icon: <BookCheck className="size-4" />,
+    },
+    {
+      id: "plan60",
+      label: "60-Day",
+      icon: <CalendarDays className="size-4" />,
+    },
+    {
+      id: "formulas",
+      label: "Formulas",
+      icon: <Zap className="size-4" />,
+    },
+  ];
+
+  const swipeSequence = useMemo(() => {
+    const inDock = mobileDockTabs.some((t) => t.id === activeTab);
+    return inDock
+      ? mobileDockTabs.map((t) => ({ id: t.id, label: t.label }))
+      : tabs.map((t) => ({ id: t.id, label: t.label }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, selectedSubjectId, readiness.completedTopics, progress.completedDays.length, readiness.masteredFormulasCount]);
+
+  const switchMobileTab = useCallback(
+    (nextId: TabId, dir: "left" | "right") => {
+      setActiveTab(nextId);
+      setSlideAnim((prev) => ({ key: (prev?.key ?? 0) + 1, dir }));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    []
+  );
+
+  const shouldIgnoreSwipeStart = (
+    target: EventTarget | null,
+    container: HTMLElement
+  ): boolean => {
+    let el = target as HTMLElement | null;
+    while (el && el !== container) {
+      const tag = el.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        tag === "OPTION"
+      ) {
+        return true;
+      }
+      if (
+        el.getAttribute("data-no-swipe") === "true" ||
+        el.classList.contains("recharts-wrapper")
+      ) {
+        return true;
+      }
+      const style = window.getComputedStyle(el);
+      if (
+        (style.overflowX === "auto" || style.overflowX === "scroll") &&
+        el.scrollWidth > el.clientWidth + 2
+      ) {
+        return true;
+      }
+      el = el.parentElement;
+    }
+    return false;
+  };
+
+  const handleMainTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    if (window.innerWidth >= 768 || e.touches.length !== 1) return;
+    if (shouldIgnoreSwipeStart(e.target, e.currentTarget)) {
+      touchSwipeRef.current = null;
+      return;
+    }
+    const touch = e.touches[0];
+    touchSwipeRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      time: Date.now(),
+      locked: null,
+    };
+  };
+
+  const handleMainTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    const st = touchSwipeRef.current;
+    if (!st || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - st.x;
+    const dy = touch.clientY - st.y;
+
+    if (st.locked === null) {
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+      if (Math.abs(dx) > Math.abs(dy) * 1.25) {
+        st.locked = "x";
+        setIsSwiping(true);
+      } else {
+        st.locked = "y";
+        return;
+      }
+    }
+
+    if (st.locked !== "x") return;
+
+    const currentIdx = swipeSequence.findIndex((t) => t.id === activeTab);
+    const targetIdx = dx < 0 ? currentIdx + 1 : currentIdx - 1;
+    const targetTab =
+      targetIdx >= 0 && targetIdx < swipeSequence.length
+        ? swipeSequence[targetIdx]
+        : null;
+
+    const damped = targetTab
+      ? Math.max(-140, Math.min(140, dx * 0.65))
+      : Math.max(-44, Math.min(44, dx * 0.22));
+    setDragOffsetX(damped);
+
+    if (targetTab && Math.abs(dx) > 28) {
+      setSwipeHint({
+        label: targetTab.label,
+        side: dx < 0 ? "right" : "left",
+      });
+    } else {
+      setSwipeHint(null);
+    }
+  };
+
+  const handleMainTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    const st = touchSwipeRef.current;
+    touchSwipeRef.current = null;
+    if (!st || st.locked !== "x") {
+      setIsSwiping(false);
+      setDragOffsetX(0);
+      setSwipeHint(null);
+      return;
+    }
+
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - st.x;
+    const elapsed = Math.max(1, Date.now() - st.time);
+    const velocity = Math.abs(dx) / elapsed;
+
+    const currentIdx = swipeSequence.findIndex((t) => t.id === activeTab);
+    const targetIdx = dx < 0 ? currentIdx + 1 : currentIdx - 1;
+    const targetTab =
+      targetIdx >= 0 && targetIdx < swipeSequence.length
+        ? swipeSequence[targetIdx]
+        : null;
+
+    setIsSwiping(false);
+    setDragOffsetX(0);
+    setSwipeHint(null);
+
+    if (
+      targetTab &&
+      (Math.abs(dx) > 64 || (velocity > 0.45 && Math.abs(dx) > 28))
+    ) {
+      switchMobileTab(targetTab.id, dx < 0 ? "right" : "left");
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-200">
       {/* Clean Sticky Header (sticky on desktop/tablet; non-sticky on mobile so content isn't squeezed) */}
@@ -851,8 +1042,42 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 pb-24 md:pb-6">
+      {/* Main Content Area (with Instagram-like horizontal swipe on mobile only) */}
+      <main
+        onTouchStart={handleMainTouchStart}
+        onTouchMove={handleMainTouchMove}
+        onTouchEnd={handleMainTouchEnd}
+        onTouchCancel={handleMainTouchEnd}
+        className="relative flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 pb-24 md:pb-6 touch-pan-y md:touch-auto overflow-x-clip"
+      >
+        {/* Subtle edge preview pill while swiping on mobile */}
+        {swipeHint && (
+          <div
+            className={cn(
+              "md:hidden fixed top-1/2 -translate-y-1/2 z-40 pointer-events-none px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold shadow-lg border border-border/50",
+              swipeHint.side === "right" ? "right-3" : "left-3"
+            )}
+          >
+            {swipeHint.side === "left" ? `← ${swipeHint.label}` : `${swipeHint.label} →`}
+          </div>
+        )}
+
+        <div
+          key={slideAnim ? `${activeTab}-${slideAnim.key}` : activeTab}
+          style={
+            dragOffsetX !== 0
+              ? {
+                  transform: `translate3d(${dragOffsetX}px, 0, 0)`,
+                  opacity: Math.max(0.72, 1 - Math.abs(dragOffsetX) / 420),
+                }
+              : undefined
+          }
+          className={cn(
+            !isSwiping && "transition-[transform,opacity] duration-200 ease-out",
+            slideAnim?.dir === "right" && "animate-mobile-slide-right",
+            slideAnim?.dir === "left" && "animate-mobile-slide-left"
+          )}
+        >
         {activeTab === "overview" && (
           <OverviewView
             subjects={computedSubjects}
@@ -951,6 +1176,7 @@ export default function HomePage() {
         )}
 
         {activeTab === "notes" && <NotesView />}
+        </div>
       </main>
 
       <AccountSyncDialog
@@ -994,55 +1220,35 @@ export default function HomePage() {
       {/* Mobile Bottom Navigation Dock */}
       <nav
         aria-label="Mobile quick navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur-md shadow-lg px-1.5 py-1 pb-[max(0.35rem,env(safe-area-inset-bottom))]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur-md shadow-lg px-1 py-1 pb-[max(0.35rem,env(safe-area-inset-bottom))]"
       >
-        <div className="grid grid-cols-5 gap-1">
-          {(
-            [
-              {
-                id: "overview",
-                label: "Home",
-                icon: <LayoutDashboard className="size-4" />,
-              },
-              {
-                id: "subject",
-                label: selectedSubjectId,
-                icon: <Layers className="size-4" />,
-              },
-              {
-                id: "syllabus",
-                label: "Syllabus",
-                icon: <BookCheck className="size-4" />,
-              },
-              {
-                id: "plan60",
-                label: "60-Day",
-                icon: <CalendarDays className="size-4" />,
-              },
-              {
-                id: "formulas",
-                label: "Formulas",
-                icon: <Zap className="size-4" />,
-              },
-            ] as Array<{ id: TabId; label: string; icon: React.ReactNode }>
-          ).map((item) => {
+        <div className="grid grid-cols-5 gap-0.5">
+          {mobileDockTabs.map((item, idx) => {
             const active = activeTab === item.id;
+            const currentIdx = mobileDockTabs.findIndex(
+              (m) => m.id === activeTab
+            );
             return (
               <button
                 key={item.id}
                 onClick={() => {
-                  setActiveTab(item.id);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  if (item.id === activeTab) {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    return;
+                  }
+                  const dir =
+                    currentIdx !== -1 && idx < currentIdx ? "left" : "right";
+                  switchMobileTab(item.id, dir);
                 }}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold transition-colors",
+                  "flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl text-[9.5px] sm:text-[10px] font-semibold transition-colors min-w-0",
                   active
                     ? "text-foreground bg-muted"
                     : "text-muted-foreground"
                 )}
               >
                 {item.icon}
-                <span className="truncate max-w-full px-1">{item.label}</span>
+                <span className="truncate max-w-full">{item.label}</span>
               </button>
             );
           })}
