@@ -29,7 +29,10 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Tier } from "@/data/gateData";
-import { SYLLABUS_SUBTOPICS } from "@/data/gateExtendedData";
+import {
+  GATE_2027_SYLLABUS_SECTIONS,
+  SYLLABUS_SUBTOPICS,
+} from "@/data/gateExtendedData";
 import { ComputedSubject, ComputedTopic, formatNum } from "@/lib/gateCalculations";
 import {
   TopicProgress,
@@ -78,6 +81,9 @@ export function SyllabusView({
   const [onlyPendingTierA, setOnlyPendingTierA] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [viewOrder, setViewOrder] = useState<"weightage" | "learning_sequence">(
+    "weightage"
+  );
 
   const readiness = getOverallReadiness(subjects, topics, progress);
   const rankedSubjects = [...subjects].sort((a, b) => a.rank - b.rank);
@@ -111,6 +117,32 @@ export function SyllabusView({
       })
       .sort((a, b) => a.rank - b.rank);
   }, [topics, progress, search, subjectFilter, tierFilter, statusFilter, onlyPendingTierA]);
+
+  const learningSequenceGroups = useMemo(() => {
+    const byId = new Map(filtered.map((t) => [t.id, t]));
+    return GATE_2027_SYLLABUS_SECTIONS.map((section) => {
+      const sectionTopics = section.topicIds
+        .map((id) => byId.get(id))
+        .filter((t): t is ComputedTopic => Boolean(t));
+      const marks = sectionTopics.reduce(
+        (acc, t) => acc + t.estMarksPerYear,
+        0
+      );
+      return {
+        section,
+        topics: sectionTopics,
+        marks,
+      };
+    }).filter((g) => g.topics.length > 0);
+  }, [filtered]);
+
+  const groupsToRender = useMemo(
+    () =>
+      viewOrder === "weightage"
+        ? [{ section: null, topics: filtered, marks: 0 }]
+        : learningSequenceGroups,
+    [viewOrder, filtered, learningSequenceGroups]
+  );
 
   // Tier summary chart data
   const tierSummary = (["A", "B", "C"] as Tier[]).map((tier) => {
@@ -501,19 +533,73 @@ export function SyllabusView({
       <div className="glass-card rounded-2xl p-3.5 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-            Showing {filtered.length} / {topics.length} Syllabus Topics (Sorted by Est. Marks)
+            Showing {filtered.length} / {topics.length} Syllabus Topics (
+            {viewOrder === "weightage"
+              ? "Sorted by Est. Marks"
+              : "GATE 2027 Learning Sequence"}
+            )
           </h3>
-          <span className="text-xs font-mono text-emerald-600 dark:text-emerald-300">
-            {formatNum(
-              filtered.reduce((acc, t) => acc + t.estMarksPerYear, 0),
-              1
-            )}{" "}
-            marks in view
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl p-0.5 bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/70">
+              <button
+                type="button"
+                onClick={() => setViewOrder("weightage")}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                  viewOrder === "weightage"
+                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                Weightage-Wise
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewOrder("learning_sequence")}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                  viewOrder === "learning_sequence"
+                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                Learning Sequence (GATE 2027)
+              </button>
+            </div>
+            <span className="text-xs font-mono text-emerald-600 dark:text-emerald-300">
+              {formatNum(
+                filtered.reduce((acc, t) => acc + t.estMarksPerYear, 0),
+                1
+              )}{" "}
+              marks in view
+            </span>
+          </div>
         </div>
 
-        <div className="space-y-2.5">
-          {filtered.map((t) => {
+        <div className="space-y-4">
+          {groupsToRender.map((group, gIdx) => (
+            <div
+              key={group.section ? group.section.id : `weightage-${gIdx}`}
+              className="space-y-2.5"
+            >
+              {group.section && (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70">
+                  <div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-700 dark:text-blue-300 font-mono text-[10px]">
+                        {group.section.sectionNumber}
+                      </span>
+                      <span>{group.section.title}</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      {group.section.subtitle}
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-300">
+                    {group.topics.length} topics · {formatNum(group.marks, 1)}m
+                  </span>
+                </div>
+              )}
+
+              {group.topics.map((t) => {
             const tp = getTopicProgress(progress, t.id);
             const scopeTag = getTopicScopeTag(t.id, progress.planConfig.mode);
             const subtopics = SYLLABUS_SUBTOPICS[t.id] ?? [];
@@ -658,7 +744,9 @@ export function SyllabusView({
                 )}
               </div>
             );
-          })}
+              })}
+            </div>
+          ))}
 
           {filtered.length === 0 && (
             <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">

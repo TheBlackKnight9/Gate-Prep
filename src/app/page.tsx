@@ -1127,6 +1127,7 @@ export default function HomePage() {
             progress={progress}
             onUpdatePlanConfig={handleUpdatePlanConfig}
             onToggleDayComplete={handleToggleDayComplete}
+            onToggleSubtopic={handleToggleSubtopic}
             onInspectSubject={handleInspectSubject}
           />
         )}

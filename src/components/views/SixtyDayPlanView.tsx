@@ -14,15 +14,22 @@ import {
 import {
   Calendar,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Circle,
   Clock,
   ExternalLink,
   Flame,
   Info,
+  ListChecks,
   SlidersHorizontal,
   Sparkles,
   Trophy,
 } from "lucide-react";
+import {
+  GATE_2027_SYLLABUS_SECTIONS,
+  SYLLABUS_SUBTOPICS,
+} from "@/data/gateExtendedData";
 import {
   PlanConfig,
   PlanMode,
@@ -43,6 +50,7 @@ interface SixtyDayPlanViewProps {
   progress: UserProgressState;
   onUpdatePlanConfig: (patch: Partial<PlanConfig>) => void;
   onToggleDayComplete: (day: number) => void;
+  onToggleSubtopic?: (key: string) => void;
   onInspectSubject: (subjectId: string) => void;
 }
 
@@ -105,29 +113,29 @@ const PHASE_META_BY_MODE: Record<
     },
   ],
   tier_a_80plus: [
-    { id: "Phase 1: Quick Wins", days: "Days 1–12", marks: "+31.6m", color: "#10b981" },
+    { id: "Phase 1: Quick Wins", days: "Days 1–12", marks: "~26.2m (Tier A)", color: "#10b981" },
     {
       id: "Phase 2: Foundation + ROI",
       days: "Days 13–28",
-      marks: "+29.0m (60.6)",
+      marks: "~48.0m (Tier A)",
       color: "#6366f1",
     },
     {
       id: "Phase 3: High Score, Heavy",
       days: "Days 29–46",
-      marks: "+32.6m (93.2)",
+      marks: "~77.2m (Tier A)",
       color: "#f59e0b",
     },
     {
       id: "Phase 4: Selective Polish & PYQs",
       days: "Days 47–53",
-      marks: "+6.8m (100)",
+      marks: "~81.4m (Tier A)",
       color: "#06b6d4",
     },
     {
       id: "Phase 5: Final Mock & Formula Lock-In",
       days: "Days 54–60",
-      marks: "6 Mocks + Recall",
+      marks: "6 Mocks (80+ Tier A)",
       color: "#ec4899",
     },
   ],
@@ -141,15 +149,69 @@ const PHASE_COLOR_MAP: Record<PlanPhaseId, string> = {
   "Phase 5: Final Mock & Formula Lock-In": "#ec4899",
 };
 
+interface SubtopicChecklistProps {
+  topicId: string;
+  subtopics: string[];
+  completedSubtopics: string[];
+  onToggleSubtopic?: (key: string) => void;
+  compact?: boolean;
+}
+
+/** Shared interactive checklist for a topic's official GATE 2027 subtopics. */
+function SubtopicChecklist({
+  topicId,
+  subtopics,
+  completedSubtopics,
+  onToggleSubtopic,
+  compact = false,
+}: SubtopicChecklistProps) {
+  if (subtopics.length === 0) return null;
+  return (
+    <div
+      className={cn(
+        "grid grid-cols-1 gap-1",
+        compact ? "pl-4 pt-1 border-t border-border/60" : "pl-1"
+      )}
+    >
+      {subtopics.map((sub) => {
+        const subKey = `${topicId}::${sub}`;
+        const checked = completedSubtopics.includes(subKey);
+        return (
+          <label
+            key={subKey}
+            className={cn(
+              "flex items-start gap-1.5 text-slate-600 dark:text-slate-300 cursor-pointer",
+              compact ? "text-[10px]" : "text-[11px] gap-2"
+            )}
+          >
+            <input
+              type="checkbox"
+              checked={checked}
+              disabled={!onToggleSubtopic}
+              onChange={() => onToggleSubtopic?.(subKey)}
+              className="mt-0.5 rounded border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 shrink-0"
+            />
+            <span className={checked ? "line-through opacity-60" : ""}>
+              {sub}
+            </span>
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
 export function SixtyDayPlanView({
   topics,
   progress,
   onUpdatePlanConfig,
   onToggleDayComplete,
+  onToggleSubtopic,
   onInspectSubject,
 }: SixtyDayPlanViewProps) {
   const [phaseFilter, setPhaseFilter] = useState<"ALL" | PlanPhaseId>("ALL");
   const [showFilter, setShowFilter] = useState<"all" | "pending" | "mocks">("all");
+  const [showTierASubtopicsBoard, setShowTierASubtopicsBoard] = useState(true);
 
   const { planConfig, completedDays } = progress;
   const plan: StudyDayTask[] = useMemo(
@@ -197,8 +259,10 @@ export function SixtyDayPlanView({
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             {planConfig.mode === "custom_cd_parsing_opt_toc"
-              ? "Tailored Scope: Compiler Parsing Only (1.8m) · Core CS + Maths + GA (88.6m) · Optional TOC: DFA, Closure & Decidability (+5.4m if time permits)."
-              : "Full 25-year marks-per-hour roadmap: Quick Wins → Foundation → Heavyweights → Selective Polish + Mocks."}
+              ? "Your Custom Scope (~94m): ROI subject-wise days (CD Parsing Only + Optional TOC) with GATE 2027 syllabus topic order inside each subject."
+              : planConfig.mode === "tier_a_80plus"
+              ? "Tier 1 (80+ Marks): All 44 Tier-A topics & official subtopics in ROI subject-wise days, sequenced by GATE 2027 syllabus inside each subject."
+              : "100-Mark Full Syllabus: All 74 topics in ROI subject-wise days with exact GATE 2027 syllabus topic order inside each subject."}
           </p>
         </div>
 
@@ -246,13 +310,13 @@ export function SixtyDayPlanView({
               className="bg-transparent font-semibold text-slate-900 dark:text-white focus:outline-none w-full sm:w-auto text-[11px] sm:text-xs"
             >
               <option value="custom_cd_parsing_opt_toc" className="dark:bg-slate-900">
-                Custom Scope: CD Parsing + Opt. TOC (94m)
+                Your Scope: CD Parsing Only + Opt. TOC (~94m)
               </option>
               <option value="balanced_all" className="dark:bg-slate-900">
-                Full 12-Subject Sprint (100m)
+                Full 12 Subjects (100 Marks, Syllabus Topic Order)
               </option>
               <option value="tier_a_80plus" className="dark:bg-slate-900">
-                80+ Marks Tier-A Priority
+                Tier 1 (80+ Marks): Tier-A Subtopics in Syllabus Order
               </option>
             </select>
           </div>
@@ -391,8 +455,10 @@ export function SixtyDayPlanView({
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {planConfig.mode === "custom_cd_parsing_opt_toc"
-                  ? "Day 11: ~28.2m (Quick Wins) · Day 28: ~57.2m (Backbone) · Day 43: ~81.8m · Day 47: 88.6m Core (+5.4m Opt. TOC on D49–50)"
-                  : "Day 12: ~32m (Quick Wins) · Day 28: ~61m (Backbone) · Day 46: ~93m · Days 47–60: Algorithms + 6 Full Mocks"}
+                  ? "Quick Wins (D1–11: 28.2m) → Backbone (D12–28: 57.2m) → Heavyweights (D29–43: 81.8m) → Algo + Opt TOC (D44–53: 94m) → 7 Full Mocks"
+                  : planConfig.mode === "tier_a_80plus"
+                  ? "All 44 Tier-A topics in ROI subject order (syllabus topic sequence): D1–12 (~26.2m) → D13–28 (~48m) → D29–46 (~77.2m) → D47–53 (~81.4m) → 6 Mocks"
+                  : "Quick Wins (D1–12: 31.6m) → Backbone (D13–28: 60.6m) → Heavyweights (D29–46: 93.2m) → Algo (D47–53: 100m) → 6 Full Mocks"}
               </p>
             </div>
             <span className="inline-flex items-center gap-1 text-xs font-mono text-emerald-600 dark:text-emerald-300 shrink-0">
@@ -547,6 +613,98 @@ export function SixtyDayPlanView({
         </span>
       </div>
 
+      {/* Tier 1 (80+ Marks) Subtopics by Subject Breakdown in Exact GATE 2027 Order */}
+      {planConfig.mode === "tier_a_80plus" && (
+        <div className="glass-card rounded-2xl p-4 sm:p-5 border border-amber-500/30">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <ListChecks className="w-4 h-4 text-amber-500 shrink-0" />
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Tier 1 (80+ Marks) — Every Subject&apos;s Official Subtopics (GATE 2027 Order)
+                </h3>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                All 44 Tier-A topics across Section 1 → Section 10 + General Aptitude with live subtopic checkboxes.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowTierASubtopicsBoard((v) => !v)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+            >
+              {showTierASubtopicsBoard ? (
+                <>
+                  <ChevronUp className="w-3.5 h-3.5" /> Collapse Subtopics
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="w-3.5 h-3.5" /> Expand All Subjects
+                </>
+              )}
+            </button>
+          </div>
+
+          {showTierASubtopicsBoard && (
+            <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+              {GATE_2027_SYLLABUS_SECTIONS.map((sec) => {
+                const secTierATopics = sec.topicIds
+                  .map((tid) => topicMap.get(tid))
+                  .filter((t): t is ComputedTopic => Boolean(t && t.tier === "A"));
+                if (secTierATopics.length === 0) return null;
+
+                return (
+                  <div
+                    key={sec.id}
+                    className="rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/50 p-3 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200/70 dark:border-slate-800/70">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-semibold shrink-0">
+                          {sec.sectionNumber}
+                        </span>
+                        <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          {sec.title}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-300 shrink-0">
+                        {secTierATopics.length} Tier-A
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      {secTierATopics.map((t) => {
+                        const subtopics = SYLLABUS_SUBTOPICS[t.id] ?? [];
+                        const st = getTopicProgress(progress, t.id).status;
+                        const isTopicDone = st === "completed" || st === "revised";
+                        return (
+                          <div key={t.id} className="space-y-1">
+                            <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-800 dark:text-slate-200">
+                              <span className={cn(isTopicDone && "line-through text-emerald-600 dark:text-emerald-400")}>
+                                {t.topic}
+                              </span>
+                              <span className="font-mono text-[10px] text-slate-500 shrink-0">
+                                {t.id}
+                              </span>
+                            </div>
+                            <SubtopicChecklist
+                              topicId={t.id}
+                              subtopics={subtopics}
+                              completedSubtopics={progress.completedSubtopics}
+                              onToggleSubtopic={onToggleSubtopic}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* 60-Day Schedule Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredDays.map((d) => {
@@ -655,32 +813,45 @@ export function SixtyDayPlanView({
                     if (!t) return null;
                     const st = getTopicProgress(progress, tid).status;
                     const isTopicDone = st === "completed" || st === "revised";
+                    const subtopics = SYLLABUS_SUBTOPICS[tid] ?? [];
                     return (
                       <div
                         key={tid}
                         className={cn(
-                          "flex items-center justify-between gap-2 text-[11px] px-2.5 py-1 rounded-md border",
+                          "rounded-md border px-2.5 py-1.5 space-y-1.5",
                           isTopicDone
                             ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
                             : "bg-muted/40 text-foreground border-border"
                         )}
                       >
-                        <span className="flex items-center gap-1.5 min-w-0">
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-mono text-[10px] text-muted-foreground shrink-0">
+                              {isTopicDone ? "✓" : `${idx + 1}.`}
+                            </span>
+                            <span
+                              className={cn(
+                                "whitespace-normal sm:truncate leading-snug font-medium",
+                                isTopicDone && "line-through opacity-80"
+                              )}
+                            >
+                              {t.topic}
+                            </span>
+                          </span>
                           <span className="font-mono text-[10px] text-muted-foreground shrink-0">
-                            {isTopicDone ? "✓" : `${idx + 1}.`}
+                            {tid} · Tier {t.tier}
                           </span>
-                          <span
-                            className={cn(
-                              "whitespace-normal sm:truncate leading-snug",
-                              isTopicDone && "line-through opacity-80"
-                            )}
-                          >
-                            {t.topic}
-                          </span>
-                        </span>
-                        <span className="font-mono text-[10px] text-muted-foreground shrink-0">
-                          {tid} · Tier {t.tier}
-                        </span>
+                        </div>
+
+                        {planConfig.mode === "tier_a_80plus" && (
+                          <SubtopicChecklist
+                            topicId={tid}
+                            subtopics={subtopics}
+                            completedSubtopics={progress.completedSubtopics}
+                            onToggleSubtopic={onToggleSubtopic}
+                            compact
+                          />
+                        )}
                       </div>
                     );
                   })}

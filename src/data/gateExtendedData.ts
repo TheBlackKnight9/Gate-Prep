@@ -531,9 +531,113 @@ export const TOPPER_HABITS: string[] = [
   "Spend 15–30 min of every day on GA; it is the cheapest 15 marks.",
 ];
 
+export interface GateSyllabusSection {
+  id: string;
+  sectionNumber: string;
+  title: string;
+  subtitle: string;
+  topicIds: string[];
+}
+
 /**
- * Maps each of the 74 grouped concepts to concrete official GATE CS syllabus subtopics
- * so the Syllabus section & Subject Hub provide actionable unit-level tracking.
+ * Exact GATE 2027 CS (IIT Madras) Syllabus Section & Topic Learning Order.
+ */
+export const GATE_2027_SYLLABUS_SECTIONS: GateSyllabusSection[] = [
+  {
+    id: "SEC-1",
+    sectionNumber: "Section 1",
+    title: "Engineering Mathematics",
+    subtitle: "Discrete Mathematics, Linear Algebra, Calculus, Probability & Statistics",
+    topicIds: [
+      "DM-17",
+      "DM-16",
+      "DM-18",
+      "DM-19",
+      "DM-14",
+      "DM-15",
+      "EM-10",
+      "EM-09",
+      "EM-11",
+      "EM-12",
+      "EM-08",
+      "EM-13",
+    ],
+  },
+  {
+    id: "SEC-2",
+    sectionNumber: "Section 2",
+    title: "Digital Logic",
+    subtitle: "Boolean algebra & minimization, K-map, combinational, sequential, fixed/floating point",
+    topicIds: ["DL-24", "DL-20", "DL-22", "DL-23", "DL-21"],
+  },
+  {
+    id: "SEC-3",
+    sectionNumber: "Section 3",
+    title: "Computer Organization & Architecture",
+    subtitle: "ISA & addressing, ALU, control unit, memory/cache hierarchy, I/O, pipelining",
+    topicIds: ["COA-28", "COA-27", "COA-29", "COA-25", "COA-31", "COA-30", "COA-26"],
+  },
+  {
+    id: "SEC-4",
+    sectionNumber: "Section 4",
+    title: "Programming & Data Structures",
+    subtitle: "C programming, recursion, arrays, stacks, queues, linked lists, trees, BST, heaps, graphs",
+    topicIds: ["PDS-32", "PDS-34", "PDS-35", "PDS-36", "PDS-33", "PDS-38", "PDS-37"],
+  },
+  {
+    id: "SEC-5",
+    sectionNumber: "Section 5",
+    title: "Algorithms",
+    subtitle: "Asymptotics, searching/sorting, greedy, DP, divide-and-conquer, graph traversals, MST, shortest paths",
+    topicIds: ["ALGO-39", "ALGO-40", "ALGO-42", "ALGO-43", "ALGO-44", "ALGO-41"],
+  },
+  {
+    id: "SEC-6",
+    sectionNumber: "Section 6",
+    title: "Theory of Computation",
+    subtitle: "Regular expressions & finite automata, CFG & PDA, pumping lemma, Turing machines & undecidability",
+    topicIds: ["TOC-45", "TOC-49", "TOC-46", "TOC-47", "TOC-48"],
+  },
+  {
+    id: "SEC-7",
+    sectionNumber: "Section 7",
+    title: "Compiler Design",
+    subtitle: "Lexical analysis, parsing, SDT, runtime environments, intermediate code, local optimisation & data flow",
+    topicIds: ["CD-51", "CD-50", "CD-52", "CD-55", "CD-53", "CD-54"],
+  },
+  {
+    id: "SEC-8",
+    sectionNumber: "Section 8",
+    title: "Operating System",
+    subtitle: "System calls, processes, threads, IPC, concurrency/sync, deadlock, scheduling, memory, virtual memory, file systems",
+    topicIds: ["OS-62", "OS-56", "OS-58", "OS-57", "OS-59", "OS-60", "OS-61"],
+  },
+  {
+    id: "SEC-9",
+    sectionNumber: "Section 9",
+    title: "Databases",
+    subtitle: "ER-model, relational algebra & tuple calculus, SQL, integrity & normal forms, indexing (B/B+), transactions",
+    topicIds: ["DBMS-68", "DBMS-66", "DBMS-64", "DBMS-63", "DBMS-67", "DBMS-65"],
+  },
+  {
+    id: "SEC-10",
+    sectionNumber: "Section 10",
+    title: "Computer Networks",
+    subtitle: "Layering, switching, data link/MAC/Ethernet, routing (DV/LS), IPv4 fragmentation/CIDR/NAT, TCP/sockets, DNS & HTTP",
+    topicIds: ["CN-71", "CN-72", "CN-74", "CN-69", "CN-70", "CN-73"],
+  },
+  {
+    id: "SEC-GA",
+    sectionNumber: "General Aptitude",
+    title: "General Aptitude (15 Marks)",
+    subtitle: "Verbal, Quantitative, Analytical & Spatial Aptitude",
+    topicIds: ["GA-01", "GA-02", "GA-03", "GA-04", "GA-05", "GA-06", "GA-07"],
+  },
+];
+
+/**
+ * Maps each of the 74 grouped concepts to concrete official GATE 2027 CS syllabus subtopics
+ * in the exact PDF sequence so the Syllabus section, Subject Hub & 60-Day Plan match GATE 2027.
  */
 export const SYLLABUS_SUBTOPICS: Record<string, string[]> = {
   // General Aptitude
@@ -545,92 +649,92 @@ export const SYLLABUS_SUBTOPICS: Record<string, string[]> = {
   "GA-06": ["Linear & Circular Seating", "Venn Diagrams & Set Reasoning", "Syllogisms & Deductions", "Data Interpretation (Charts/Tables)"],
   "GA-07": ["Paper Folding & Cutting", "Cube/Dice Rotation & Nets", "Mirror/Water Images & 2D Patterns"],
 
-  // Engineering Mathematics
-  "EM-08": ["Sample Space & Conditional Probability", "Bayes' Theorem", "Random Variables, Mean, Variance & Expectation"],
-  "EM-09": ["Determinants & Matrix Algebra", "Eigenvalues & Eigenvectors", "Trace, Cayley-Hamilton & Diagonalization"],
-  "EM-10": ["Rank & Row-Echelon Form", "System of Linear Equations (Ax=b)", "LU Decomposition & Nullity"],
-  "EM-11": ["Limits & Indeterminate Forms (L'Hopital)", "Continuity & Differentiability", "Mean Value Theorems (Rolle's, Lagrange)"],
-  "EM-12": ["Local Maxima & Minima", "Definite & Indefinite Integrals", "Partial Derivatives & Optimization"],
-  "EM-13": ["Uniform & Exponential Distributions", "Binomial & Poisson Distributions", "Normal Distribution & Standard Z-Score"],
+  // Section 1: Engineering Mathematics
+  "EM-08": ["Random variables", "Mean, median, mode and standard deviation", "Conditional probability and Bayes theorem"],
+  "EM-09": ["Eigenvalues and eigenvectors", "Trace, determinant & matrix powers", "Cayley-Hamilton & diagonalization"],
+  "EM-10": ["Matrices & determinants", "System of linear equations (Ax=b)", "LU decomposition & rank-nullity"],
+  "EM-11": ["Limits", "Continuity and differentiability", "Mean value theorem (Rolle's & Lagrange) & L'Hopital"],
+  "EM-12": ["Maxima and minima", "Integration (definite & indefinite)", "Partial derivatives & optimization"],
+  "EM-13": ["Uniform distribution", "Normal distribution", "Exponential, Poisson and binomial distributions"],
 
-  // Discrete Mathematics
-  "DM-14": ["Connectivity, Cut-vertices & Bridges", "Planar Graphs & Euler's Formula", "Graph Colouring & Chromatic Number", "Eulerian & Hamiltonian Graphs, Trees & Matching"],
-  "DM-15": ["Sum/Product Rule & Stars-and-Bars", "Inclusion-Exclusion Principle (PIE) & Derangements", "Pigeonhole Principle", "Linear Recurrence Relations & Generating Functions"],
-  "DM-16": ["Set Operations & Power Sets", "Relation Properties & Equivalence Classes", "Counting Relations & Functions (Injective/Surjective/Bijective)"],
-  "DM-17": ["Propositional Logic & Truth Tables", "Normal Forms & Logical Equivalence", "First-Order Predicate Logic & Quantifiers", "Rules of Inference & Validity"],
-  "DM-18": ["Partial Orders & Hasse Diagrams", "Maximal/Minimal/Greatest/Least Elements", "Lattices, Bounded/Distributive & Boolean Algebras"],
-  "DM-19": ["Group Axioms & Cyclic Groups", "Subgroups, Cosets & Lagrange's Theorem", "Monoids, Semigroups & Homomorphisms"],
+  // Section 1: Discrete Mathematics
+  "DM-14": ["Connectivity, cut-vertices & bridges", "Matching & bipartite graphs", "Colouring & planar Euler bounds"],
+  "DM-15": ["Counting (sum/product rule, stars-and-bars, PIE)", "Recurrence relations", "Generating functions & pigeonhole"],
+  "DM-16": ["Sets & power sets", "Relations & equivalence classes", "Functions (injective, surjective, bijective & counts)"],
+  "DM-17": ["Propositional logic & equivalence", "First order logic & quantifiers", "Rules of inference & validity"],
+  "DM-18": ["Partial orders & Hasse diagrams", "Maximal/minimal/greatest/least elements", "Lattices & Boolean algebras"],
+  "DM-19": ["Monoids & semigroups", "Groups, subgroups & Lagrange's theorem"],
 
-  // Digital Logic
-  "DL-20": ["Boolean Algebra Laws & Canonical Forms", "2/3/4/5-Variable K-Maps & Don't Cares", "Prime Implicants & Essential Prime Implicants"],
-  "DL-21": ["Radix Conversions (Bin/Oct/Hex)", "1's & 2's Complement Arithmetic", "Signed Overflow & Fixed-Point Representation"],
-  "DL-22": ["Multiplexers & Demultiplexers", "Decoders, Encoders & Comparators", "Half/Full Adders, Carry-Lookahead & Subtractor"],
-  "DL-23": ["SR, JK, D & T Flip-Flops + Excitation Tables", "Ripple & Synchronous Counters (Mod-N, Ring, Johnson)", "Registers & Mealy/Moore Finite State Machines"],
-  "DL-24": ["Universal Gates (NAND/NOR Implementations)", "Counting Boolean Functions & Self-Dual Functions", "Gate Propagation Delay & Fan-out"],
+  // Section 2: Digital Logic
+  "DL-20": ["Boolean algebra and minimization – algebraic technique", "Karnaugh map (2/3/4/5-var & don't cares)", "Tabular method (Quine-McCluskey) & prime implicants"],
+  "DL-21": ["Number representation (radix & 1's/2's complement)", "Fixed and floating point arithmetic", "Signed overflow detection"],
+  "DL-22": ["Combinational circuits: MUX & DEMUX", "Decoders, encoders & comparators", "Adders, subtractors & carry-lookahead"],
+  "DL-23": ["Flip-flops (SR, JK, D, T) & excitation tables", "Counters (ripple, synchronous, mod-N, Johnson)", "Registers & finite state machines"],
+  "DL-24": ["Logic gates & universal gates (NAND/NOR)", "Counting Boolean functions & self-dual functions", "Gate delay & fan-out"],
 
-  // COA
-  "COA-25": ["Direct, Set-Associative & Fully-Associative Mapping", "Tag/Index/Offset Bit Calculations", "Write Policies & Replacement (LRU/FIFO)", "AMAT & Multi-Level Cache Performance"],
-  "COA-26": ["Instruction Pipeline Stages & Speedup", "Structural, Data (RAW/WAR/WAW) & Control Hazards", "Forwarding/Bypassing & Stall Cycle Calculation"],
-  "COA-27": ["IEEE-754 Single & Double Precision", "Normalized, Subnormal, Inf & NaN", "Booth's Multiplication & Array Multipliers"],
-  "COA-28": ["Addressing Modes & Effective Address", "Instruction Formats & Expanding Opcodes", "RISC vs CISC & Register Windows"],
-  "COA-29": ["Single-Cycle & Multi-Cycle Datapath", "Hardwired Control Unit", "Horizontal vs Vertical Micro-Programmed Control"],
-  "COA-30": ["Programmed I/O vs Interrupt-Driven I/O", "Interrupt Vectors & Daisy Chaining", "DMA Cycle Stealing & Burst Mode"],
-  "COA-31": ["Disk Geometry (Tracks, Sectors, Cylinders)", "Seek Time, Rotational Latency & Transfer Time"],
+  // Section 3: Computer Organization and Architecture
+  "COA-25": ["Memory interfacing and hierarchy: performance", "Cache memory mapping (direct, set/fully-associative)", "Write policies, replacement & AMAT"],
+  "COA-26": ["Instruction pipelining & speedup", "Pipeline hazards (structural, data, control)", "Forwarding & stall CPI calculations"],
+  "COA-27": ["Design of arithmetic and logic unit (ALU)", "Fixed/floating-point IEEE-754 representation", "Booth's multiplication & signed arithmetic"],
+  "COA-28": ["Instruction set architecture (ISA) & formats", "Addressing modes & effective address", "Expanding opcodes & RISC vs CISC"],
+  "COA-29": ["Single-cycle & multi-cycle datapath", "Design of control unit – hardwired", "Design of control unit – microprogrammed"],
+  "COA-30": ["I/O interface & programmed I/O", "Interrupt-driven I/O & daisy chaining", "DMA cycle stealing & burst mode"],
+  "COA-31": ["Disk geometry (tracks, sectors, cylinders)", "Seek time, rotational latency & transfer time"],
 
-  // Programming & Data Structures
-  "PDS-32": ["Pointers, Double Pointers & Pointer Arithmetic", "1D/2D Arrays & Strings in C", "Recursion & Activation Stack Tracing", "Structs, Unions, Storage Classes & Bitwise Ops"],
-  "PDS-33": ["Binary Tree Traversals & Reconstruction", "BST Insertion, Deletion & Catalan Counts", "AVL Rotations & Height Bounds", "Binary Heaps & Heapify"],
-  "PDS-34": ["Call by Value, Reference & Name", "Static (Lexical) vs Dynamic Scoping", "Tail Recursion & Stack Frame Size"],
-  "PDS-35": ["Infix/Postfix/Prefix Evaluation", "Stack Permutations & Monotonic Stack", "Circular Queue & Priority Queue Applications"],
-  "PDS-36": ["Singly, Doubly & Circular Linked Lists", "Reversal, Cycle Detection & Merge Operations"],
-  "PDS-37": ["Hash Functions & Load Factor", "Separate Chaining vs Open Addressing (Linear/Quadratic/Double)"],
-  "PDS-38": ["Asymptotic Cost of DS Operations", "Disjoint Set Union-Find (Path Compression & Rank)", "Graph Representations (Adjacency Matrix vs List)"],
+  // Section 4: Programming and Data Structures
+  "PDS-32": ["Programming in C (pointers, arrays, strings, structs)", "Recursion & call stack tracing"],
+  "PDS-33": ["Trees & traversals", "Binary search trees (BST) & AVL", "Binary heaps & heapify"],
+  "PDS-34": ["Call by value, reference & name", "Static vs dynamic scoping", "Recursion stack frame semantics"],
+  "PDS-35": ["Stacks (expressions, monotonic, permutations)", "Queues (circular, priority)"],
+  "PDS-36": ["Linked lists (singly, doubly, circular)", "Pointer reversal, cycle detection & merging"],
+  "PDS-37": ["Hash functions & load factor", "Collision resolution (chaining & linear/quadratic/double probing)"],
+  "PDS-38": ["Graphs representation (adjacency list/matrix)", "Disjoint set union-find & DS operation complexity"],
 
-  // Algorithms
-  "ALGO-39": ["Big-O, Omega & Theta Asymptotic Notation", "Master Theorem & Extended Master Theorem", "Recursion Trees & Substitution Method"],
-  "ALGO-40": ["Binary Search & Ternary/Rotated Variants", "Merge Sort, Quick Sort & Randomized Quick Sort", "Heap Sort, Counting/Radix Sort & Lower Bounds"],
-  "ALGO-41": ["BFS, DFS, Edge Classification & Topological Sort", "Shortest Paths: Dijkstra & Bellman-Ford", "All-Pairs: Floyd-Warshall & MST: Prim/Kruskal"],
-  "ALGO-42": ["Huffman Coding & Optimal Merge Pattern", "Activity Selection & Fractional Knapsack", "Job Sequencing with Deadlines"],
-  "ALGO-43": ["Longest Common Subsequence (LCS)", "0/1 Knapsack & Subset Sum", "Matrix Chain Multiplication & Optimal BST"],
-  "ALGO-44": ["Divide & Conquer Recurrences (Strassen, Closest Pair)", "P, NP, NP-Complete & NP-Hard Definitions", "Polynomial-Time Reductions (SAT, 3-SAT, Clique, VC)"],
+  // Section 5: Algorithms
+  "ALGO-39": ["Asymptotic worst case time and space complexity", "Master theorem & recurrence relations", "Recursion trees & substitution"],
+  "ALGO-40": ["Searching (binary search & variants)", "Sorting (merge, quick, heap, counting) & lower bounds"],
+  "ALGO-41": ["Graph traversals (BFS, DFS, topological sort)", "Minimum spanning trees (Prim, Kruskal)", "Shortest paths (Dijkstra, Bellman-Ford, Floyd-Warshall)"],
+  "ALGO-42": ["Greedy design technique", "Huffman coding, activity selection & fractional knapsack"],
+  "ALGO-43": ["Dynamic programming (LCS, 0/1 knapsack)", "Matrix chain multiplication & optimal substructure"],
+  "ALGO-44": ["Divide-and-conquer paradigm", "P, NP, NP-completeness & polynomial reductions"],
 
-  // Theory of Computation
-  "TOC-45": ["DFA, NFA & Epsilon-NFA Conversions", "Regular Expressions & Arden's Theorem", "DFA State Minimisation & Myhill-Nerode", "Pumping Lemma for Regular Languages"],
-  "TOC-46": ["Context-Free Grammars & Ambiguity", "Chomsky Normal Form (CNF) & CYK", "DPDA vs NPDA & Pumping Lemma for CFLs"],
-  "TOC-47": ["Chomsky Hierarchy (Reg/DCFL/CFL/CSL/REC/RE)", "Closure Properties Matrix Across All Classes", "Decision Properties (Emptiness, Finiteness, Equivalence)"],
-  "TOC-48": ["Turing Machine Variants & Church-Turing Thesis", "Decidable (REC) vs Semi-Decidable (RE) Languages", "Halting Problem, Reductions & Rice's Theorem"],
-  "TOC-49": ["Counting Strings of Length N via Matrix/Recurrence", "Minimal String & Complement Language Construction"],
+  // Section 6: Theory of Computation
+  "TOC-45": ["Regular expressions", "Finite automata (DFA, NFA, epsilon-NFA)", "State minimisation & equivalence"],
+  "TOC-46": ["Context-free grammars & ambiguity", "Push-down automata (DPDA vs NPDA)", "Chomsky normal form (CNF)"],
+  "TOC-47": ["Regular and context-free languages", "Pumping lemma (regular & CFL)", "Closure properties across language classes"],
+  "TOC-48": ["Turing machines & variants", "Decidable vs semi-decidable languages", "Undecidability, halting problem & Rice's theorem"],
+  "TOC-49": ["Counting strings of length N", "Language construction & minimal string"],
 
-  // Compiler Design
-  "CD-50": ["Left Recursion & Left Factoring", "FIRST & FOLLOW Sets", "LL(1) Parsing Table & Conflicts", "LR(0), SLR(1), LALR(1) & CLR(1) Parsing Tables"],
-  "CD-51": ["Tokens, Lexemes & Patterns", "Longest-Match Rule & Maximal Munch"],
-  "CD-52": ["Parse Trees & Dependency Graphs", "S-Attributed vs L-Attributed Definitions", "Evaluation Order of Semantic Rules"],
-  "CD-53": ["Abstract Syntax Trees & DAGs", "Three-Address Code & Static Single Assignment (SSA)", "Basic Blocks, Leaders & Control Flow Graphs"],
-  "CD-54": ["Peephole & Loop Optimizations", "Reaching Definitions & Available Expressions", "Live Variable Analysis & Register Allocation (Graph Colouring)"],
-  "CD-55": ["Activation Records & Stack Allocation", "Static (Access) Links vs Dynamic (Control) Links"],
+  // Section 7: Compiler Design
+  "CD-50": ["Parsing: FIRST/FOLLOW & LL(1)", "Bottom-up LR(0), SLR, LALR & CLR(1) conflicts"],
+  "CD-51": ["Lexical analysis", "Tokenisation & longest-match rule"],
+  "CD-52": ["Syntax-directed translation (SDT)", "S-attributed & L-attributed definitions"],
+  "CD-53": ["Intermediate code generation (3-address code, DAG, SSA)", "Basic blocks, leaders & control flow graphs"],
+  "CD-54": ["Local optimisation", "Data flow analyses: constant propagation & common sub-expression elimination", "Liveness analysis & register allocation"],
+  "CD-55": ["Runtime environments", "Activation records, access & control links"],
 
-  // Operating Systems
-  "OS-56": ["Critical Section Requirements", "Peterson's & Test-and-Set Hardware Locks", "Counting/Binary Semaphores & Mutex", "Deadlock/Starvation Analysis in Concurrent Code"],
-  "OS-57": ["FCFS, SJF & SRTF", "Round Robin & Priority Scheduling (Aging)", "Multi-Level Feedback Queue & Gantt Averages"],
-  "OS-58": ["4 Coffman Conditions", "Resource Allocation Graphs (Single/Multi-Instance)", "Banker's Safety Algorithm & Min Resources Formula"],
-  "OS-59": ["Contiguous Allocation & Fragmentation", "Paging, Multi-Level Page Tables & Inverted Tables", "TLB Effective Memory Access Time (EMAT)", "Segmentation + Paging"],
-  "OS-60": ["Demand Paging & Effective Access Time", "FIFO (Belady's Anomaly), LRU & Optimal Replacement", "Thrashing & Working-Set Model"],
-  "OS-61": ["Indexed Allocation (Unix Inodes) & Max File Size", "FAT & Contiguous/Linked File Systems", "Disk Scheduling: FCFS, SSTF, SCAN, C-SCAN, LOOK"],
-  "OS-62": ["Process States & PCB / Context Switch", "fork(), exec(), wait() Process Trees", "User-Level vs Kernel-Level Threads & IPC"],
+  // Section 8: Operating System
+  "OS-56": ["Concurrency and synchronization", "Critical section, mutex & semaphores", "Peterson's & hardware locks"],
+  "OS-57": ["CPU scheduling (FCFS, SJF, SRTF, RR, priority)", "I/O scheduling & turnaround/waiting times"],
+  "OS-58": ["Deadlock conditions & resource allocation graphs", "Deadlock avoidance (Banker's algorithm) & min resources"],
+  "OS-59": ["Memory management (paging, multi-level tables)", "TLB effective access time (EMAT) & segmentation"],
+  "OS-60": ["Virtual memory & demand paging", "Page replacement (FIFO, LRU, Optimal, Belady's) & thrashing"],
+  "OS-61": ["File systems (inodes, FAT, allocation)", "Disk scheduling (SSTF, SCAN, C-SCAN)"],
+  "OS-62": ["System calls & fork()/exec()", "Processes & threads", "Inter-process communication (IPC)"],
 
-  // DBMS
-  "DBMS-63": ["Attribute Closures (X+) & Candidate Keys", "Canonical Cover (Minimal Cover) of FDs", "1NF, 2NF, 3NF & BCNF Testing", "Lossless-Join & Dependency-Preserving Decomposition"],
-  "DBMS-64": ["Joins (Inner, Left/Right/Full Outer, Natural)", "GROUP BY, HAVING & Aggregate Functions", "Correlated/Uncorrelated Subqueries, EXISTS & IN", "Three-Valued Logic (NULL / UNKNOWN)"],
-  "DBMS-65": ["ACID Properties & Transaction States", "Conflict & View Serializability (Precedence Graph)", "2PL, Strict 2PL & Timestamp Ordering", "Recoverable, Cascadeless & Strict Schedules"],
-  "DBMS-66": ["Selection, Projection, Cartesian Product & Joins", "Division Operator & Set Operations", "Tuple & Domain Relational Calculus", "Query Equivalence & Optimization Rules"],
-  "DBMS-67": ["Blocking Factor & Block Count Calculations", "Primary, Clustering & Secondary Indexes", "B-Tree & B+ Tree Order, Keys & Level Counts"],
-  "DBMS-68": ["Strong/Weak Entities & Attributes", "Cardinality Ratios & Participation Constraints", "ER-to-Relational Table Reduction Rules"],
+  // Section 9: Databases
+  "DBMS-63": ["Integrity constraints & candidate keys", "Functional dependencies & canonical cover", "Normal forms (1NF, 2NF, 3NF, BCNF) & decomposition"],
+  "DBMS-64": ["SQL queries (joins, GROUP BY, HAVING)", "Nested/correlated subqueries & NULL semantics"],
+  "DBMS-65": ["Transactions (ACID & serializability)", "Concurrency control (2PL, strict 2PL, timestamp ordering)"],
+  "DBMS-66": ["Relational model & relational algebra", "Tuple calculus & query equivalence"],
+  "DBMS-67": ["File organization & blocking factor", "Indexing (primary, clustering, secondary, B and B+ trees)"],
+  "DBMS-68": ["ER-model (entities, relationships, cardinality)", "ER-to-relational table mapping"],
 
-  // Computer Networks
-  "CN-69": ["Classful vs Classless (CIDR) Addressing", "Subnetting, Supernetting & Host Calculations", "Longest Prefix Match in Routing Tables"],
-  "CN-70": ["Stop-and-Wait, Go-Back-N & Selective Repeat", "TCP 3-Way Handshake, Sequence & Ack Numbers", "TCP Congestion Control (Slow Start, AIMD, cwnd)"],
-  "CN-71": ["Framing & Byte/Bit Stuffing", "CRC Modulo-2 Division & Hamming Distance/Correction", "CSMA/CD Min Frame Size & Exponential Backoff", "Nyquist & Shannon Channel Capacity"],
-  "CN-72": ["Distance Vector (Bellman-Ford) & Count-to-Infinity", "Link State (OSPF / Dijkstra) & Path Vector (BGP)"],
-  "CN-73": ["DNS Hierarchy & Iterative/Recursive Queries", "Persistent vs Non-Persistent HTTP RTTs", "SMTP, POP3, IMAP & FTP Control/Data Connections"],
-  "CN-74": ["IPv4 Header, Fragmentation & 8-Byte Offset", "ARP, RARP, DHCP, NAT & ICMP", "IPv6 Header Basics & MAC Addressing"],
+  // Section 10: Computer Networks
+  "CN-69": ["CIDR notation & IP addressing", "Subnetting, supernetting & longest-prefix match"],
+  "CN-70": ["TCP flow control & sliding window (GBN/SR)", "TCP congestion control (slow start, AIMD)", "Socket API & 3-way handshake"],
+  "CN-71": ["Principles of layering & basics of switching (circuit, packet, virtual circuit)", "Performance metrics (delay, throughput, capacity)", "Data link layer: error detection (CRC, Hamming)", "Medium Access Control (CSMA/CD) & Ethernet"],
+  "CN-72": ["Distance vector routing (Bellman-Ford, count-to-infinity)", "Link state routing (OSPF / Dijkstra)"],
+  "CN-73": ["DNS hierarchy & resolution", "HTTP (persistent vs non-persistent) & application protocols"],
+  "CN-74": ["IPv4 fragmentation & header offsets", "Network Address Translation (NAT), ARP & ICMP"],
 };
