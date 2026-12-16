@@ -244,6 +244,9 @@ export function SubjectDetailView({
             <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
               {selected.name}
             </h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+              {formatNum(selected.avgMarks, 1)}m/yr ({(selected.paperShare * 100).toFixed(0)}% of paper) · Ease {selected.easeIndex.toFixed(1)}/10 · ROI {selected.roi.toFixed(2)} · {formatNum(summary.marksUnlocked, 1)}/{formatNum(selected.avgMarks, 1)}m unlocked ({summary.completionPct}%)
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -257,73 +260,24 @@ export function SubjectDetailView({
           </div>
         </div>
 
-        {/* 5 Stat Cards */}
-        <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div className="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Avg Marks / Yr
-            </div>
-            <div className="mt-1 text-2xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
-              {formatNum(selected.avgMarks, 1)}
-            </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              {(selected.paperShare * 100).toFixed(0)}% of paper · Swing {selected.swing}m
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Ease Index
-            </div>
-            <div className="mt-1 text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-300 tabular-nums">
-              {selected.easeIndex.toFixed(1)}
-              <span className="text-sm font-normal text-slate-400">/10</span>
-            </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Diff {selected.difficulty}/10 · Pred {selected.predictability}/10
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              ROI (Marks / 10h)
-            </div>
-            <div className="mt-1 text-2xl font-bold font-mono text-amber-600 dark:text-amber-300 tabular-nums">
-              {selected.roi.toFixed(2)}
-            </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              {selected.prepHours} hrs est. prep
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Marks Unlocked
-            </div>
-            <div className="mt-1 text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-300 tabular-nums">
-              {formatNum(summary.marksUnlocked, 1)}
-              <span className="text-sm font-normal text-slate-400">
-                /{formatNum(selected.avgMarks, 1)}
+        {/* Strategy Callout */}
+        <div className="mt-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/25 p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+            <div>
+              <span className="text-xs font-bold text-indigo-800 dark:text-indigo-200">
+                Subject Strategy:{" "}
+              </span>
+              <span className="text-xs text-slate-700 dark:text-slate-300">
+                {selected.approach}
               </span>
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              {summary.completedTopics}/{summary.totalTopics} topics · {summary.completionPct}% done
-            </div>
           </div>
-
-          <div className="col-span-2 sm:col-span-1 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-500/30 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-              Hours Logged
-            </div>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-2xl font-bold font-mono text-indigo-700 dark:text-indigo-200 tabular-nums">
-                {tracking.hoursLogged}h
+          <div className="flex flex-wrap items-center gap-3 shrink-0 text-xs">
+            <div className="flex items-center gap-1.5">
+              <span className="text-slate-500 dark:text-slate-400">
+                Hours: <strong className="font-mono text-indigo-700 dark:text-indigo-200">{tracking.hoursLogged}h</strong>/{selected.prepHours}h
               </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                / {selected.prepHours}h
-              </span>
-            </div>
-            <div className="mt-1.5 flex items-center gap-1">
               {[1, 2, 5].map((inc) => (
                 <button
                   key={inc}
@@ -339,39 +293,24 @@ export function SubjectDetailView({
                 </button>
               ))}
             </div>
-          </div>
-        </div>
-
-        {/* Strategy Callout */}
-        <div className="mt-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/25 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-2.5">
-            <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
-            <div>
-              <span className="text-xs font-bold text-indigo-800 dark:text-indigo-200">
-                Subject Strategy:{" "}
-              </span>
-              <span className="text-xs text-slate-700 dark:text-slate-300">
-                {selected.approach}
-              </span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-slate-500 dark:text-slate-400">10-15 Yr PYQ Passes:</span>
+              {[0, 1, 2].map((pass) => (
+                <button
+                  key={pass}
+                  onClick={() =>
+                    onUpdateSubjectTracking(selected.id, { pyqPassCount: pass })
+                  }
+                  className={`px-2 py-1 rounded-md font-mono text-[11px] border ${
+                    tracking.pyqPassCount === pass
+                      ? "bg-indigo-600 text-white border-indigo-600"
+                      : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                  }`}
+                >
+                  {pass}x
+                </button>
+              ))}
             </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0 text-xs">
-            <span className="text-slate-500 dark:text-slate-400">10-15 Yr PYQ Passes:</span>
-            {[0, 1, 2].map((pass) => (
-              <button
-                key={pass}
-                onClick={() =>
-                  onUpdateSubjectTracking(selected.id, { pyqPassCount: pass })
-                }
-                className={`px-2 py-1 rounded-md font-mono text-[11px] border ${
-                  tracking.pyqPassCount === pass
-                    ? "bg-indigo-600 text-white border-indigo-600"
-                    : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
-                }`}
-              >
-                {pass}x
-              </button>
-            ))}
           </div>
         </div>
       </div>

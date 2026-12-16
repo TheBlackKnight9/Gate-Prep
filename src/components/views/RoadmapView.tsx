@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Flag, Layers, Timer } from "lucide-react";
+import { Flag, Layers } from "lucide-react";
 import { MilestoneTargets } from "@/data/gateData";
 import {
   ComputedRoadmapRow,
@@ -82,13 +82,12 @@ export function RoadmapView({
         </p>
       </div>
 
-      {/* Editable Milestones & Diminishing Return Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="glass-card rounded-2xl p-4 border border-emerald-500/30">
-          <div className="flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
-            <span className="flex items-center gap-1.5">
-              <Flag className="w-3.5 h-3.5" /> Target A (Marks)
-            </span>
+      {/* Compact Inline Milestone Targets Bar */}
+      <div className="glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-4">
+          <label className="inline-flex items-center gap-2">
+            <Flag className="w-3.5 h-3.5 text-emerald-500" />
+            <span className="font-semibold text-slate-700 dark:text-slate-200">Target A:</span>
             <input
               type="number"
               min={15}
@@ -100,22 +99,16 @@ export function RoadmapView({
                   targetA: Math.min(100, Math.max(10, Number(e.target.value))),
                 })
               }
-              className="w-16 rounded-md bg-background border border-input px-2 py-0.5 text-right font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-14 rounded-md bg-background border border-input px-2 py-0.5 text-right font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
-          </div>
-          <div className="mt-2 text-2xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
-            {hitA.hours !== null ? `${hitA.hours} hrs` : "100+"}
-          </div>
-          <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Reached after <strong className="text-slate-800 dark:text-slate-200">{hitA.subject ?? "-"}</strong>
-          </div>
-        </div>
-
-        <div className="glass-card rounded-2xl p-4 border border-cyan-500/30">
-          <div className="flex items-center justify-between text-xs text-cyan-700 dark:text-cyan-300 font-semibold">
-            <span className="flex items-center gap-1.5">
-              <Flag className="w-3.5 h-3.5" /> Target B (Marks)
+            <span className="text-slate-500 dark:text-slate-400 font-mono">
+              m ({hitA.hours !== null ? `${hitA.hours}h · ${hitA.subject ?? "-"}` : "100+"})
             </span>
+          </label>
+
+          <label className="inline-flex items-center gap-2">
+            <Flag className="w-3.5 h-3.5 text-cyan-500" />
+            <span className="font-semibold text-slate-700 dark:text-slate-200">Target B:</span>
             <input
               type="number"
               min={15}
@@ -127,22 +120,16 @@ export function RoadmapView({
                   targetB: Math.min(100, Math.max(10, Number(e.target.value))),
                 })
               }
-              className="w-16 rounded-md bg-background border border-input px-2 py-0.5 text-right font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-14 rounded-md bg-background border border-input px-2 py-0.5 text-right font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
-          </div>
-          <div className="mt-2 text-2xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
-            {hitB.hours !== null ? `${hitB.hours} hrs` : "100+"}
-          </div>
-          <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Reached after <strong className="text-slate-800 dark:text-slate-200">{hitB.subject ?? "-"}</strong>
-          </div>
-        </div>
-
-        <div className="glass-card rounded-2xl p-4 border border-amber-500/30">
-          <div className="flex items-center justify-between text-xs text-amber-700 dark:text-amber-300 font-semibold">
-            <span className="flex items-center gap-1.5">
-              <Flag className="w-3.5 h-3.5" /> Target C (Marks)
+            <span className="text-slate-500 dark:text-slate-400 font-mono">
+              m ({hitB.hours !== null ? `${hitB.hours}h · ${hitB.subject ?? "-"}` : "100+"})
             </span>
+          </label>
+
+          <label className="inline-flex items-center gap-2">
+            <Flag className="w-3.5 h-3.5 text-amber-500" />
+            <span className="font-semibold text-slate-700 dark:text-slate-200">Target C:</span>
             <input
               type="number"
               min={15}
@@ -154,30 +141,17 @@ export function RoadmapView({
                   targetC: Math.min(100, Math.max(10, Number(e.target.value))),
                 })
               }
-              className="w-16 rounded-md bg-background border border-input px-2 py-0.5 text-right font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-14 rounded-md bg-background border border-input px-2 py-0.5 text-right font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
-          </div>
-          <div className="mt-2 text-2xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
-            {hitC.hours !== null ? `${hitC.hours} hrs` : "100+"}
-          </div>
-          <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Reached after <strong className="text-slate-800 dark:text-slate-200">{hitC.subject ?? "-"}</strong>
-          </div>
+            <span className="text-slate-500 dark:text-slate-400 font-mono">
+              m ({hitC.hours !== null ? `${hitC.hours}h · ${hitC.subject ?? "-"}` : "100+"})
+            </span>
+          </label>
         </div>
 
-        <div className="glass-card rounded-2xl p-4 border border-rose-500/30">
-          <div className="flex items-center justify-between text-xs text-rose-700 dark:text-rose-300 font-semibold">
-            <span className="flex items-center gap-1.5">
-              <Timer className="w-3.5 h-3.5" /> Final Subject Effort
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
-            {lastRow?.hours} hrs
-          </div>
-          <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            for {formatNum(lastRow?.avgMarks ?? 0, 1)} marks ({lastRow?.shortName})
-          </div>
-        </div>
+        <span className="font-mono text-slate-500 dark:text-slate-400">
+          Final step: {lastRow?.hours}h for {formatNum(lastRow?.avgMarks ?? 0, 1)}m ({lastRow?.shortName})
+        </span>
       </div>
 
       {/* Marks Unlocked Curve + Marginal ROI Chart */}

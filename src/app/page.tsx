@@ -87,6 +87,8 @@ export default function HomePage() {
   const { setTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>("COA");
+  const [syllabusSubjectFilter, setSyllabusSubjectFilter] =
+    useState<string>("ALL");
   const [subjectsInput, setSubjectsInput] = useState<SubjectData[]>(SUBJECTS);
   const [assumptions, setAssumptions] =
     useState<RoiAssumptions>(DEFAULT_ASSUMPTIONS);
@@ -999,12 +1001,26 @@ export default function HomePage() {
             {rankedSubjects.map((s) => {
               const sum = getSubjectCompletion(s, computedTopics, progress);
               const isSubjectActive =
-                activeTab === "subject" && selectedSubjectId === s.id;
+                activeTab === "syllabus"
+                  ? syllabusSubjectFilter === s.shortName
+                  : activeTab === "subject" && selectedSubjectId === s.id;
               return (
                 <button
                   key={s.id}
-                  onClick={() => handleInspectSubject(s.id)}
-                  title={`${s.name} — ${formatNum(s.avgMarks, 1)} avg marks · ${sum.completionPct}% tracked`}
+                  onClick={() => {
+                    if (activeTab === "syllabus") {
+                      setSyllabusSubjectFilter((prev) =>
+                        prev === s.shortName ? "ALL" : s.shortName
+                      );
+                    } else {
+                      handleInspectSubject(s.id);
+                    }
+                  }}
+                  title={
+                    activeTab === "syllabus"
+                      ? `Filter syllabus to ${s.name}`
+                      : `${s.name} — ${formatNum(s.avgMarks, 1)} avg marks · ${sum.completionPct}% tracked`
+                  }
                   className={cn(
                     "inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium whitespace-nowrap transition-all border shrink-0",
                     isSubjectActive
@@ -1115,9 +1131,10 @@ export default function HomePage() {
             subjects={computedSubjects}
             topics={computedTopics}
             progress={progress}
+            subjectFilter={syllabusSubjectFilter}
+            onSubjectFilterChange={setSyllabusSubjectFilter}
             onUpdateTopicProgress={handleUpdateTopicProgress}
             onToggleSubtopic={handleToggleSubtopic}
-            onInspectSubject={handleInspectSubject}
           />
         )}
 

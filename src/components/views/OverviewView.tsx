@@ -18,19 +18,14 @@ import {
 } from "recharts";
 import {
   ArrowRight,
-  Award,
   BookOpen,
   Calendar,
   Check,
   CheckCircle2,
   Clock,
   Copy,
-  Flame,
-  Layers,
   Sparkles,
   Target,
-  TrendingUp,
-  Zap,
 } from "lucide-react";
 import { YEARS } from "@/data/gateData";
 import {
@@ -226,22 +221,6 @@ export function OverviewView({
   ]);
 
   const selectedSummary = getSubjectCompletion(selected, topics, progress);
-
-  // Dashboard Top KPIs (computed dynamically)
-  const coreSubjects = subjects.filter((s) => s.isCoreCS);
-  const biggestCore = [...coreSubjects].sort(
-    (a, b) => b.avgMarks - a.avgMarks
-  )[0];
-  const bestRoiCore = [...coreSubjects].sort((a, b) => b.roi - a.roi)[0];
-  const top5Marks = [...subjects]
-    .sort((a, b) => b.avgMarks - a.avgMarks)
-    .slice(0, 5)
-    .reduce((acc, s) => acc + s.avgMarks, 0);
-
-  const quickWins = subjects.filter((s) => s.category === "Quick Win");
-  const quickWinMarks = quickWins.reduce((acc, s) => acc + s.avgMarks, 0);
-  const quickWinHours = quickWins.reduce((acc, s) => acc + s.prepHours, 0);
-  const tierACount = topics.filter((t) => t.tier === "A").length;
 
   const yearSeries = YEARS.map((y) => ({
     year: String(y),
@@ -648,88 +627,6 @@ export function OverviewView({
               ))}
             </div>
           </CardContent>
-        </Card>
-      </div>
-
-      {/* 5 Executive KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
-        <Card size="sm" className="p-3 sm:p-4 gap-1.5 sm:gap-2">
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-            <span>Biggest Core-CS</span>
-            <Flame className="size-4 text-indigo-500 dark:text-indigo-400 shrink-0" />
-          </div>
-          <div className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
-            {biggestCore.shortName}
-          </div>
-          <div className="text-[11px] sm:text-xs text-muted-foreground tabular-nums">
-            <span className="text-foreground font-semibold">
-              {formatNum(biggestCore.avgMarks, 1)}
-            </span>{" "}
-            marks / year on average
-          </div>
-        </Card>
-
-        <Card size="sm" className="p-3 sm:p-4 gap-1.5 sm:gap-2">
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-            <span>Top-5 Subjects</span>
-            <Award className="size-4 text-cyan-500 dark:text-cyan-400 shrink-0" />
-          </div>
-          <div className="text-xl sm:text-2xl font-bold text-foreground tabular-nums">
-            {formatNum(top5Marks, 1)}
-            <span className="text-xs sm:text-sm font-normal text-muted-foreground ml-1">/ 100</span>
-          </div>
-          <div className="text-[11px] sm:text-xs text-muted-foreground">
-            marks from just 5 subjects
-          </div>
-        </Card>
-
-        <Card size="sm" className="p-3 sm:p-4 gap-1.5 sm:gap-2">
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-            <span>Quick-Win Marks</span>
-            <Zap className="size-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
-          </div>
-          <div className="text-xl sm:text-2xl font-bold text-foreground tabular-nums">
-            {formatNum(quickWinMarks, 1)}
-          </div>
-          <div className="text-[11px] sm:text-xs text-muted-foreground tabular-nums">
-            in only{" "}
-            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-              {quickWinHours}
-            </span>{" "}
-            study hours
-          </div>
-        </Card>
-
-        <Card size="sm" className="p-3 sm:p-4 gap-1.5 sm:gap-2">
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-            <span>Evergreen Topics</span>
-            <Layers className="size-4 text-teal-500 dark:text-teal-400 shrink-0" />
-          </div>
-          <div className="text-xl sm:text-2xl font-bold text-foreground tabular-nums">
-            {tierACount}
-            <span className="text-xs sm:text-sm font-normal text-muted-foreground ml-1">
-              / {topics.length}
-            </span>
-          </div>
-          <div className="text-[11px] sm:text-xs text-muted-foreground">
-            Tier A concepts appear almost every year
-          </div>
-        </Card>
-
-        <Card size="sm" className="col-span-2 lg:col-span-1 p-3 sm:p-4 gap-1.5 sm:gap-2">
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-            <span>Best Core ROI</span>
-            <TrendingUp className="size-4 text-amber-500 dark:text-amber-400 shrink-0" />
-          </div>
-          <div className="text-xl sm:text-2xl font-bold text-foreground">
-            {bestRoiCore.shortName}
-          </div>
-          <div className="text-[11px] sm:text-xs text-muted-foreground tabular-nums">
-            <span className="text-amber-600 dark:text-amber-400 font-semibold">
-              {bestRoiCore.roi.toFixed(2)}
-            </span>{" "}
-            marks per 10 prep-hours
-          </div>
         </Card>
       </div>
 
